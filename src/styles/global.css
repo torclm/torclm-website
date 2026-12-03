@@ -118,7 +118,8 @@ h2.narrow { max-width: 15em; }
 .s-today, .s-head { fill: var(--accent); }
 .s-arrow { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 5; }
 .s-note { fill: var(--text); }
-.scale-compact, .scale-note { display: none; }
+.scale-compact { display: none; }
+.scale-note { margin-top: 10px; font: 400 13px/1.5 "JetBrains Mono Variable", monospace; color: var(--text2); }
 .will-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 .will-item { display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 2px solid var(--text); }
 .will-title { font-weight: 600; font-size: 25px; line-height: 1.15; letter-spacing: -0.02em; }
@@ -154,7 +155,7 @@ h2.narrow { max-width: 15em; }
   .hero-body { grid-template-columns: 1fr; padding: 32px 28px 48px; }
   .hero-drawing { max-width: 640px; }
   .nav { flex-wrap: wrap; row-gap: 4px; }
-  .nav-links { order: 3; width: 100%; margin-left: 0; overflow-x: auto; gap: 22px; font-size: 13px; scrollbar-width: none; }
+  .nav-links { order: 3; width: 100%; margin-left: 0; flex-wrap: wrap; gap: 4px 20px; font-size: 13px; }
   .nav-links a { white-space: nowrap; }
   .nav-end { margin-left: auto; }
   .why, .road-head { grid-template-columns: 1fr; gap: 36px; }
@@ -169,14 +170,13 @@ h2.narrow { max-width: 15em; }
   .nav-gh span, .nav-gh { font-size: 14px; }
   .hero-body { padding: 24px 16px 40px; }
   .lede { font-size: 18px; }
-  .callout, .d-lead { display: none; }
+  .callout, .d-lead, .d-dim-label { display: none; }
   .d-balloon { display: inline; }
   .drawing-notes { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; font: 500 13px/1.4 "JetBrains Mono Variable", monospace; color: var(--text2); }
   .drawing-notes li { display: flex; align-items: center; gap: 10px; }
   .note-num { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border: 1px solid var(--line); border-radius: 50%; font-weight: 600; font-size: 12px; color: var(--text); }
   .scale-wide { display: none; }
   .scale-compact { display: block; }
-  .scale-note { display: block; font: 400 13px/1.5 "JetBrains Mono Variable", monospace; color: var(--text2); margin-top: 8px; }
   .milestones { border-right: 0; }
   .ms { display: grid; grid-template-columns: 22px 44px minmax(0, 1fr); grid-template-areas: "mark id name" "mark id state"; column-gap: 12px; row-gap: 2px; align-items: center; padding: 12px 10px; border-left: 0; }
   .ms .tile-mark { grid-area: mark; }
