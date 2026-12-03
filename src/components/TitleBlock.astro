@@ -9,6 +9,6 @@ const cells = [
 ---
 <dl class="title-block" aria-label="Title block">
   {cells.map((c) => (
-    <div style={`grid-column: span ${c.span};`}><dt>{c.k}</dt><dd class={c.hot ? "hot" : undefined}>{c.v}</dd></div>
+    <div class={`tb-${c.span}`}><dt>{c.k}</dt><dd class={c.hot ? "hot" : undefined}>{c.v}</dd></div>
   ))}
 </dl>

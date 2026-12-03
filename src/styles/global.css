@@ -3,7 +3,7 @@
   color-scheme: dark;
   --bg: #121212; --grid: rgba(174, 184, 194, 0.05); --line: #aeb8c2; --rule: rgba(174, 184, 194, 0.28);
   --text: #e8ebee; --text2: #c3cad1; --dim: #8e98a2;
-  --accent: #f59e0b; --accent-hover: #fbb33c; --on-accent: #121212; --hot-text: #f59e0b; --focus: #f59e0b;
+  --accent: #f59e0b; --accent-hover: #fbb33c; --on-accent: #121212; --hot-text: #f59e0b; --focus: #f59e0b; --accent-line: #f59e0b;
   --torc: #f2f2ef; --lm: #f59e0b;
   --mark-outline: #4a5058; --mb-top: #d1d7dc; --mb-right: #aeb8c2; --mb-left: #7f8f9f; --mp-top: #f7b13c; --mp-right: #f59e0b; --mp-left: #a86c07;
 }
@@ -11,7 +11,7 @@
   color-scheme: light;
   --bg: #f4f4f1; --grid: rgba(27, 30, 34, 0.055); --line: #1b1e22; --rule: rgba(27, 30, 34, 0.22);
   --text: #15171a; --text2: #3c424a; --dim: #5a616a;
-  --accent: #f59e0b; --accent-hover: #e08e04; --on-accent: #15171a; --hot-text: #15171a; --focus: #15171a;
+  --accent: #f59e0b; --accent-hover: #e08e04; --on-accent: #15171a; --hot-text: #15171a; --focus: #15171a; --accent-line: #a86c07;
   --torc: #15171a; --lm: #4a4f57;
   --mark-outline: #2e3238; --mb-top: #666d78; --mb-right: #4a4f57; --mb-left: #24272b; --mp-top: #f7b13c; --mp-right: #f59e0b; --mp-left: #a86c07;
 }
@@ -63,6 +63,8 @@ h1 { font-weight: 600; font-size: clamp(44px, 5.2vw, 74px); line-height: 0.98; l
 .text-link:hover { text-decoration-thickness: 2px; }
 .title-block { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 18px 0 0; max-width: 600px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
 .title-block div { padding: 8px 12px; border-left: 1px solid var(--rule); border-top: 1px solid var(--rule); }
+.title-block .tb-1 { grid-column: span 1; }
+.title-block .tb-2 { grid-column: span 2; }
 .title-block dt { font: 500 10.5px/1.2 "JetBrains Mono Variable", monospace; letter-spacing: 0.06em; color: var(--dim); }
 .title-block dd { margin: 4px 0 0; font-size: 14px; line-height: 1.25; }
 .title-block dd.hot { color: var(--hot-text); }
@@ -72,13 +74,13 @@ h1 { font-weight: 600; font-size: clamp(44px, 5.2vw, 74px); line-height: 0.98; l
 .drawing { position: relative; width: 100%; }
 .drawing svg { display: block; width: 100%; height: 100%; }
 .d-face { fill: var(--bg); stroke: var(--line); stroke-width: 0.026; stroke-linejoin: round; }
-.d-face.d-piece { stroke: var(--accent); }
+.d-face.d-piece { stroke: var(--accent-line); }
 .d-hatch { stroke: none; }
 .d-hk { stroke: var(--line); stroke-width: 0.012; stroke-opacity: 0.22; }
 .d-hh { stroke: var(--accent); stroke-width: 0.03; stroke-opacity: 0.85; }
-.d-ghost { fill: none; stroke: var(--accent); stroke-width: 0.021; stroke-dasharray: 0.07 0.05; }
+.d-ghost { fill: none; stroke: var(--accent-line); stroke-width: 0.021; stroke-dasharray: 0.07 0.05; }
 .d-dim line { stroke: var(--line); stroke-opacity: 0.75; stroke-width: 0.018; }
-.d-lift { stroke: var(--accent); stroke-width: 0.02; stroke-dasharray: 0.04 0.04; }
+.d-lift { stroke: var(--accent-line); stroke-width: 0.02; stroke-dasharray: 0.04 0.04; }
 .d-lead line { stroke: var(--line); stroke-width: 0.014; }
 .d-lead circle { fill: var(--line); }
 .callout { position: absolute; width: 170px; font: 500 12.5px/1.35 "JetBrains Mono Variable", monospace; color: var(--text); }
@@ -115,8 +117,8 @@ h2.narrow { max-width: 15em; }
 .s-floor { stroke: var(--line); stroke-width: 2; }
 .scale .s-label { fill: var(--text); font-family: "Space Grotesk Variable", sans-serif; font-size: 14px; font-weight: 600; }
 .scale .s-plain { font-weight: 400; }
-.s-today, .s-head { fill: var(--accent); }
-.s-arrow { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 5; }
+.s-today, .s-head { fill: var(--accent-line); }
+.s-arrow { fill: none; stroke: var(--accent-line); stroke-width: 2; stroke-dasharray: 5 5; }
 .s-note { fill: var(--text); }
 .scale-compact { display: none; }
 .scale-note { margin-top: 10px; font: 400 13px/1.5 "JetBrains Mono Variable", monospace; color: var(--text2); }
@@ -184,7 +186,7 @@ h2.narrow { max-width: 15em; }
   .ms-name { grid-area: name; font-size: 15px; }
   .ms-state { grid-area: state; font-size: 12.5px; }
   .title-block { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .title-block div[style] { grid-column: span 2 !important; }
+  .title-block .tb-1, .title-block .tb-2 { grid-column: span 2; }
   .will-grid, .milestones { grid-template-columns: 1fr; }
   .built-row { grid-template-columns: 1fr; gap: 10px; }
   .band { padding: 56px 16px; }
