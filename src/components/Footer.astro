@@ -1,0 +1,10 @@
+---
+import Mark from "./Mark.astro";
+import Wordmark from "./Wordmark.astro";
+import { DESIGN, GITHUB, ROADMAP, TAGLINE } from "../lib/content";
+---
+<footer class="footer">
+  <div class="footer-brand"><Mark size={30} /><Wordmark size={22} /></div>
+  <span class="mono muted footer-tag">{TAGLINE} · open source</span>
+  <nav aria-label="Footer" class="footer-links"><a href={GITHUB}>GitHub</a><a href={ROADMAP}>Roadmap</a><a href={DESIGN}>Design</a></nav>
+</footer>

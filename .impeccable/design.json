@@ -1,0 +1,419 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T23:00:00Z",
+  "title": "Design System: TorcLM",
+  "extensions": {
+    "colorMeta": {
+      "molten": {
+        "role": "primary",
+        "displayName": "Molten",
+        "tonalRamp": [
+          "oklch(15% 0.041 70)",
+          "oklch(26% 0.073 70)",
+          "oklch(38% 0.104 70)",
+          "oklch(49% 0.135 70)",
+          "oklch(61% 0.163 70)",
+          "oklch(72% 0.131 70)",
+          "oklch(84% 0.100 70)",
+          "oklch(95% 0.069 70)"
+        ]
+      },
+      "molten-hover-dark": {
+        "role": "primary",
+        "displayName": "Molten Hover (dark)"
+      },
+      "molten-hover-light": {
+        "role": "primary",
+        "displayName": "Molten Hover (light)"
+      },
+      "molten-face-top": {
+        "role": "primary",
+        "displayName": "Molten Face, Top (logo)"
+      },
+      "molten-face-shade": {
+        "role": "primary",
+        "displayName": "Molten Face, Shade (logo)"
+      },
+      "graphite-ground": {
+        "role": "neutral",
+        "displayName": "Graphite Ground",
+        "theme": "dark",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "steel-line": {
+        "role": "neutral",
+        "displayName": "Pale Steel Line",
+        "theme": "dark",
+        "tonalRamp": [
+          "oklch(15% 0.005 248)",
+          "oklch(26% 0.008 248)",
+          "oklch(38% 0.011 248)",
+          "oklch(49% 0.015 248)",
+          "oklch(61% 0.018 248)",
+          "oklch(72% 0.014 248)",
+          "oklch(84% 0.011 248)",
+          "oklch(95% 0.008 248)"
+        ]
+      },
+      "steel-rule": {
+        "role": "neutral",
+        "displayName": "Steel Rule",
+        "theme": "dark"
+      },
+      "steel-grid": {
+        "role": "neutral",
+        "displayName": "Steel Grid",
+        "theme": "dark"
+      },
+      "frost-text": {
+        "role": "neutral",
+        "displayName": "Frost Text",
+        "theme": "dark",
+        "tonalRamp": [
+          "oklch(15% 0.001 248)",
+          "oklch(26% 0.002 248)",
+          "oklch(38% 0.003 248)",
+          "oklch(49% 0.004 248)",
+          "oklch(61% 0.005 248)",
+          "oklch(72% 0.004 248)",
+          "oklch(84% 0.003 248)",
+          "oklch(95% 0.002 248)"
+        ]
+      },
+      "frost-text-secondary": {
+        "role": "neutral",
+        "displayName": "Frost Secondary",
+        "theme": "dark"
+      },
+      "steel-dim": {
+        "role": "neutral",
+        "displayName": "Steel Dim",
+        "theme": "dark"
+      },
+      "chalk-wordmark": {
+        "role": "neutral",
+        "displayName": "Chalk (wordmark Torc)",
+        "theme": "dark"
+      },
+      "drafting-paper": {
+        "role": "neutral",
+        "displayName": "Drafting Paper",
+        "theme": "light",
+        "tonalRamp": [
+          "oklch(15% 0.001 106)",
+          "oklch(26% 0.002 106)",
+          "oklch(38% 0.003 106)",
+          "oklch(49% 0.003 106)",
+          "oklch(61% 0.004 106)",
+          "oklch(72% 0.003 106)",
+          "oklch(84% 0.002 106)",
+          "oklch(95% 0.002 106)"
+        ]
+      },
+      "ink-line": {
+        "role": "neutral",
+        "displayName": "Ink Line",
+        "theme": "light",
+        "tonalRamp": [
+          "oklch(15% 0.002 256)",
+          "oklch(26% 0.004 256)",
+          "oklch(38% 0.006 256)",
+          "oklch(49% 0.007 256)",
+          "oklch(61% 0.009 256)",
+          "oklch(72% 0.007 256)",
+          "oklch(84% 0.005 256)",
+          "oklch(95% 0.004 256)"
+        ]
+      },
+      "ink-rule": {
+        "role": "neutral",
+        "displayName": "Ink Rule",
+        "theme": "light"
+      },
+      "ink-grid": {
+        "role": "neutral",
+        "displayName": "Ink Grid",
+        "theme": "light"
+      },
+      "ink-text": {
+        "role": "neutral",
+        "displayName": "Ink Text",
+        "theme": "light",
+        "tonalRamp": [
+          "oklch(15% 0.002 258)",
+          "oklch(26% 0.003 258)",
+          "oklch(38% 0.004 258)",
+          "oklch(49% 0.006 258)",
+          "oklch(61% 0.007 258)",
+          "oklch(72% 0.005 258)",
+          "oklch(84% 0.004 258)",
+          "oklch(95% 0.003 258)"
+        ]
+      },
+      "ink-text-secondary": {
+        "role": "neutral",
+        "displayName": "Ink Secondary",
+        "theme": "light"
+      },
+      "ink-dim": {
+        "role": "neutral",
+        "displayName": "Ink Dim",
+        "theme": "light"
+      },
+      "pencil-lm": {
+        "role": "neutral",
+        "displayName": "Pencil (wordmark LM, light)",
+        "theme": "light"
+      },
+      "molten-line-light": {
+        "role": "primary",
+        "displayName": "Molten Line on paper (light)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The hero headline only."
+      },
+      "display-section": {
+        "displayName": "Display Section",
+        "purpose": "The section headlines that carry the page's turns (roadmap, closing)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Ordinary section headlines."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Row and item titles in statement lists (25 to 30 px)."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Milestone identifiers; the only 700 weight, tabular figures."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "The one paragraph under the hero headline, max 33em."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose; 18 px with 1.6 line height for long-form paragraphs."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Navigation, footer and text links (mono)."
+      },
+      "callout": {
+        "displayName": "Callout",
+        "purpose": "Drawing callouts and annotations (mono)."
+      },
+      "field-label": {
+        "displayName": "Field Label",
+        "purpose": "Title-block field names only, uppercase as written."
+      }
+    },
+    "themes": {
+      "mechanism": "Custom properties on [data-theme=\"dark\"] (also :root) and [data-theme=\"light\"]. First visit follows prefers-color-scheme; the nav switch flips the theme and stores it in localStorage under \"torclm-theme\". theme-color meta follows the theme.",
+      "dark": {
+        "--bg": "#121212",
+        "--grid": "rgba(174, 184, 194, 0.05)",
+        "--line": "#aeb8c2",
+        "--rule": "rgba(174, 184, 194, 0.28)",
+        "--text": "#e8ebee",
+        "--text2": "#c3cad1",
+        "--dim": "#8e98a2",
+        "--accent": "#f59e0b",
+        "--accent-hover": "#fbb33c",
+        "--on-accent": "#121212",
+        "--hot-text": "#f59e0b",
+        "--focus": "#f59e0b",
+        "--torc": "#f2f2ef",
+        "--lm": "#f59e0b",
+        "--accent-line": "#f59e0b"
+      },
+      "light": {
+        "--bg": "#f4f4f1",
+        "--grid": "rgba(27, 30, 34, 0.055)",
+        "--line": "#1b1e22",
+        "--rule": "rgba(27, 30, 34, 0.22)",
+        "--text": "#15171a",
+        "--text2": "#3c424a",
+        "--dim": "#5a616a",
+        "--accent": "#f59e0b",
+        "--accent-hover": "#e08e04",
+        "--on-accent": "#15171a",
+        "--hot-text": "#15171a",
+        "--focus": "#15171a",
+        "--torc": "#15171a",
+        "--lm": "#4a4f57",
+        "--accent-line": "#a86c07"
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "settle",
+        "value": "transform: translateY(0.32 drawing units); linear; animation-timeline: scroll(root); animation-range: 0 640px",
+        "purpose": "The one authored motion: the lifted tile settles toward its socket as the page scrolls. Only under prefers-reduced-motion: no-preference and where scroll timelines are supported."
+      },
+      {
+        "name": "annotations-out",
+        "value": "opacity: 1 to 0; linear; animation-timeline: scroll(root); animation-range: 0 420px",
+        "purpose": "The lifted tile's lift line, leader, balloon and callout fade out as it settles. Same gating."
+      },
+      {
+        "name": "anchor-scroll",
+        "value": "scroll-behavior: smooth",
+        "purpose": "Section links scroll smoothly; only under prefers-reduced-motion: no-preference."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "1100px"
+      },
+      {
+        "name": "mobile",
+        "value": "640px"
+      }
+    ],
+    "focus": {
+      "value": "outline: 2px solid var(--focus); outline-offset: 3px",
+      "purpose": "Molten on dark, ink on light; the primary button's focus uses the text color so it shows against molten."
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one action per view: molten, square, 54 px tall.",
+      "html": "<a class=\"ds-button\" href=\"#\">Follow the build on GitHub</a>",
+      "css": ".ds-button { display: inline-flex; align-items: center; gap: 12px; min-height: 54px; padding: 0 24px; background: var(--accent, #f59e0b); color: var(--on-accent, #121212); text-decoration: none; font: 600 17px/1.55 \"Space Grotesk Variable\", system-ui, sans-serif; border-radius: 0; } .ds-button:hover { background: var(--accent-hover, #fbb33c); } .ds-button:focus-visible { outline: 2px solid var(--text, #e8ebee); outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Link",
+      "kind": "button",
+      "refersTo": "text-link",
+      "description": "The secondary action beside the primary button: an underlined mono link.",
+      "html": "<a class=\"ds-text-link\" href=\"#\">Read the roadmap</a>",
+      "css": ".ds-text-link { color: var(--text, #e8ebee); font: 400 15px/1.55 \"JetBrains Mono Variable\", ui-monospace, monospace; text-underline-offset: 5px; } .ds-text-link:hover { text-decoration-thickness: 2px; } .ds-text-link:focus-visible { outline: 2px solid var(--focus, #f59e0b); outline-offset: 3px; }"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "theme-switch",
+      "description": "One bar under a hairline rule: wordmark, mono section links, square theme switch, GitHub.",
+      "html": "<header class=\"ds-nav\"><a class=\"ds-wordmark\" href=\"#\"><span class=\"ds-wm-torc\">Torc</span><span class=\"ds-wm-lm\">LM</span></a><nav class=\"ds-nav-links\"><a href=\"#\">Why one chip</a><a href=\"#\">Roadmap</a></nav><button class=\"ds-theme-switch\" type=\"button\" aria-label=\"Switch theme\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z\"/></svg></button></header>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 36px; padding: 18px 40px; border-bottom: 1px solid var(--rule, rgba(174,184,194,0.28)); background: var(--bg, #121212); color: var(--text, #e8ebee); } .ds-wordmark { font: 600 21px/1 \"Space Grotesk Variable\", sans-serif; letter-spacing: -0.03em; text-decoration: none; } .ds-wm-torc { color: var(--torc, #f2f2ef); } .ds-wm-lm { color: var(--lm, #f59e0b); font-weight: 500; } .ds-nav-links { display: flex; gap: 28px; margin-left: auto; font: 500 14px/1 \"JetBrains Mono Variable\", monospace; } .ds-nav-links a { color: inherit; text-decoration: none; padding: 10px 0; } .ds-nav-links a:hover { text-decoration: underline; text-underline-offset: 6px; } .ds-theme-switch { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--rule, rgba(174,184,194,0.28)); border-radius: 0; background: transparent; color: inherit; cursor: pointer; } .ds-theme-switch:hover { border-color: var(--line, #aeb8c2); } .ds-theme-switch svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; } .ds-theme-switch:focus-visible, .ds-nav-links a:focus-visible { outline: 2px solid var(--focus, #f59e0b); outline-offset: 3px; }"
+    },
+    {
+      "name": "Title Block",
+      "kind": "custom",
+      "refersTo": "title-block-cell",
+      "description": "The signature status component: a drafting title block of real project facts; the current state is molten.",
+      "html": "<dl class=\"ds-title-block\"><div style=\"grid-column: span 2\"><dt>PROJECT</dt><dd>TorcLM</dd></div><div><dt>STATUS</dt><dd>Pre-alpha</dd></div><div><dt>REV</dt><dd class=\"ds-hot\">M2</dd></div></dl>",
+      "css": ".ds-title-block { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; max-width: 600px; border-right: 1px solid var(--rule, rgba(174,184,194,0.28)); border-bottom: 1px solid var(--rule, rgba(174,184,194,0.28)); background: var(--bg, #121212); color: var(--text, #e8ebee); } .ds-title-block div { padding: 8px 12px; border-left: 1px solid var(--rule, rgba(174,184,194,0.28)); border-top: 1px solid var(--rule, rgba(174,184,194,0.28)); } .ds-title-block dt { font: 500 10.5px/1.2 \"JetBrains Mono Variable\", monospace; letter-spacing: 0.06em; color: var(--dim, #8e98a2); } .ds-title-block dd { margin: 4px 0 0; font: 400 14px/1.25 \"Space Grotesk Variable\", sans-serif; } .ds-title-block .ds-hot { color: var(--hot-text, #f59e0b); }"
+    },
+    {
+      "name": "Milestone Strip",
+      "kind": "custom",
+      "refersTo": "milestone-cell",
+      "description": "Milestone cells under a 2 px head rule; states drawn by the tile mark; the current milestone filled molten.",
+      "html": "<ol class=\"ds-milestones\"><li class=\"ds-ms\"><svg class=\"ds-tm ds-tm-done\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 3 L22 8 L12 13 L2 8 Z\"/></svg><span class=\"ds-ms-id\">M1</span><span class=\"ds-ms-name\">Foundations</span><span class=\"ds-ms-state\">Done</span></li><li class=\"ds-ms ds-ms-current\"><svg class=\"ds-tm ds-tm-inverse\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 3 L22 8 L12 13 L2 8 Z\"/></svg><span class=\"ds-ms-id\">M2</span><span class=\"ds-ms-name\">Qwen3-8B, correct</span><span class=\"ds-ms-state\">Built and verified, in review</span></li><li class=\"ds-ms ds-ms-planned\"><svg class=\"ds-tm ds-tm-planned\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 3 L22 8 L12 13 L2 8 Z\"/></svg><span class=\"ds-ms-id\">M4</span><span class=\"ds-ms-name\">Qwen3-8B, fast</span><span class=\"ds-ms-state\">Planned</span></li></ol>",
+      "css": ".ds-milestones { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--text, #e8ebee); border-right: 1px solid var(--rule, rgba(174,184,194,0.28)); background: var(--bg, #121212); color: var(--text, #e8ebee); font-family: \"Space Grotesk Variable\", sans-serif; } .ds-ms { display: flex; flex-direction: column; gap: 12px; padding: 18px 16px 22px; border-left: 1px solid var(--rule, rgba(174,184,194,0.28)); } .ds-ms-id { font-weight: 700; font-size: 44px; line-height: 0.9; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; } .ds-ms-name { font-weight: 600; font-size: 16px; line-height: 1.25; } .ds-ms-state { font-size: 13.5px; line-height: 1.35; } .ds-ms-planned { color: var(--dim, #8e98a2); } .ds-ms-current { background: var(--accent, #f59e0b); color: var(--on-accent, #121212); } .ds-tm path { stroke-width: 1.6; stroke-linejoin: round; } .ds-tm-done path { fill: var(--text, #e8ebee); stroke: var(--text, #e8ebee); } .ds-tm-planned path { fill: none; stroke: var(--dim, #8e98a2); stroke-dasharray: 3 3; } .ds-tm-inverse path { fill: var(--on-accent, #121212); stroke: var(--on-accent, #121212); }"
+    },
+    {
+      "name": "Statement Row",
+      "kind": "card",
+      "refersTo": "",
+      "description": "No cards: a title and its text in a row between hairline rules.",
+      "html": "<div class=\"ds-rows\"><div class=\"ds-row\"><p class=\"ds-row-title\">AI agents write the code.</p><p class=\"ds-row-text\">One engineer directs, reviews every piece, and decides at a human pace.</p></div></div>",
+      "css": ".ds-rows { border-bottom: 1px solid var(--rule, rgba(174,184,194,0.28)); background: var(--bg, #121212); color: var(--text, #e8ebee); font-family: \"Space Grotesk Variable\", sans-serif; } .ds-row { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 48px; padding: 26px 0; border-top: 1px solid var(--rule, rgba(174,184,194,0.28)); } .ds-row p { margin: 0; } .ds-row-title { font-weight: 600; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; } .ds-row-text { font-size: 18px; line-height: 1.55; color: var(--text2, #c3cad1); }"
+    },
+    {
+      "name": "Drafting Sheet",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "The band surface: the faint 24 px grid drawn with hard-stop lines, a hairline rule on top.",
+      "html": "<section class=\"ds-sheet\"><h2 class=\"ds-h2\">The Spark's speed limit is its memory.</h2></section>",
+      "css": ".ds-sheet { padding: 100px 64px; border-top: 1px solid var(--rule, rgba(174,184,194,0.28)); background-color: var(--bg, #121212); background-image: linear-gradient(var(--grid, rgba(174,184,194,0.05)) 1px, transparent 1px), linear-gradient(90deg, var(--grid, rgba(174,184,194,0.05)) 1px, transparent 1px); background-size: 24px 24px; color: var(--text, #e8ebee); } .ds-h2 { margin: 0; font: 600 clamp(34px, 3.6vw, 52px)/1 \"Space Grotesk Variable\", sans-serif; letter-spacing: -0.03em; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Drafting Sheet",
+    "overview": "TorcLM is drawn, not advertised. Every surface is a sheet from an engineering drawing set: a faint square grid underneath, hairline rules dividing the page into bands, a title block that states the project's real status, and an isometric drawing of the engine's parts with dimension lines and numbered callouts. The page explains the build the way a drawing explains a machine: part by part, labelled, with true values on the dimensions.\n\nThe system exists in two themes that are one design. Dark is graphite ground with pale steel line work; light is drafting paper with ink line work. The visitor's system setting picks the theme on first visit, a 44 px switch in the navigation flips it, and the choice is stored in `localStorage` under `torclm-theme`. Every color is a CSS custom property set per theme, so the same markup and the same SVG drawing serve both.\n\nThe density is calm and spacious: wide bands (100 px vertical padding), large tight-set Space Grotesk headings, and short monospace labels that carry data. Depth comes from the isometric projection and the hatching, never from shadows. One warm color, molten, marks the part in motion and the thing to do now; everything else is neutral.",
+    "keyCharacteristics": [
+      "A faint 24 px drafting grid on every band; hairline rules between bands.",
+      "Isometric 2:1 drawings built from one geometry (`src/lib/iso.ts`) shared with the logo.",
+      "One accent, molten, kept to the lifted part, the primary action and the current state.",
+      "Square corners everywhere; circles appear only as drawing balloons.",
+      "Flat: no shadows, no color gradients, no glow.",
+      "Space Grotesk (the wordmark's face) for words, JetBrains Mono for labels, callouts and data.",
+      "One authored motion: the lifted tile settles on scroll; under reduced motion nothing moves."
+    ],
+    "rules": [
+      {
+        "name": "The One Molten Rule",
+        "body": "Molten marks only the part in motion (the lifted tile), the one action (the primary button) and the current state (the current milestone, the REV cell, \"today\" on a scale). A second primary button or a molten decoration is a breach.",
+        "section": "colors"
+      },
+      {
+        "name": "The Molten Fills On Paper Rule",
+        "body": "On the light theme molten is never text: the current-state value turns ink and gains a 9 px molten square; the wordmark's \"LM\" turns pencil; focus turns ink. Molten text is allowed only on graphite.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Themes, One Drawing Rule",
+        "body": "No color is written into markup or SVG. Every fill and stroke reads a theme variable, so one drawing serves both themes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stencil Rule",
+        "body": "Mono is for what a drafter would letter: labels, callouts, dimensions, field names, data. Sentences and headings are Space Grotesk.",
+        "section": "typography"
+      },
+      {
+        "name": "The Uppercase Belongs To The Title Block Rule",
+        "body": "Uppercase appears only as title-block field names, a drawing convention. It is not a heading device.",
+        "section": "typography"
+      },
+      {
+        "name": "The Drawn Depth Rule",
+        "body": "If something needs to look raised, draw it in isometric with the shared geometry; never lift a box with a shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Grid Is Not A Gradient Rule",
+        "body": "The 24 px drafting grid is drawn with hard-stop 1 px `linear-gradient` lines; that is the only use of `linear-gradient`. Color transitions, glows and fades on surfaces are not part of the world.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** put every band on the 24 px drafting grid and separate bands with a 1 px rule.",
+      "**Do** keep molten to the lifted part, the one primary action and the current state; one molten button per view.",
+      "**Do** read every color from a theme variable so the same markup and drawings work in dark and light.",
+      "**Do** letter labels, callouts, dimensions and data in JetBrains Mono; write sentences and headings in Space Grotesk.",
+      "**Do** draw depth with the shared isometric geometry and hatching.",
+      "**Do** state real values on dimensions, title blocks and scales, with their unit and conditions.",
+      "**Do** keep the settle as the only authored motion, and leave everything still under reduced motion."
+    ],
+    "donts": [
+      "**Don't** round corners; the only circles are drawing balloons and leader dots.",
+      "**Don't** use box shadows, glows, or color gradients; the grid's hard-stop lines are the only `linear-gradient`.",
+      "**Don't** set molten text on the light theme; fill a shape instead.",
+      "**Don't** wrap content in cards; use rules, cells and bands.",
+      "**Don't** set headings or sentences in uppercase; uppercase is for title-block field names.",
+      "**Don't** add a second accent color, or a second molten action in the same view."
+    ]
+  }
+}
