@@ -1,0 +1,13 @@
+---
+// The carved cube, drawn from the same geometry as the logo masters; faces take the theme's colours.
+import { box, depth, faces, pts } from "../lib/iso";
+interface Props { size?: number }
+const { size = 28 } = Astro.props;
+const boxes = [];
+for (const i of [0, 1]) for (const j of [0, 1]) for (const k of [0, 1]) if (!(i === 1 && j === 0 && k === 1)) boxes.push(box(i, j, k));
+boxes.push(box(1, 0, 2.45, 1, 1, 1, "piece"));
+const ordered = boxes.sort((a, b) => depth(a) - depth(b));
+---
+<svg class="mark" width={size} height={size} viewBox="-2.55 -3.025 5.1 5.1" role="img" aria-label="TorcLM logo">
+  {ordered.map((b) => faces(b).map((f) => <polygon class={`m-${b.role === "piece" ? "p" : "b"}-${f.name}`} points={pts(f.pts)} />))}
+</svg>

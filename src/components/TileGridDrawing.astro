@@ -1,0 +1,72 @@
+---
+// The hero drawing: a 3x3 tile grid on a base plate (the DGX Spark), one tile lifted over its dashed socket,
+// a dimension line and three callouts. Colours come from the theme (CSS variables), so one drawing serves both themes.
+import { box, depth, faces, P, pts, type Box } from "../lib/iso";
+
+const W = 700, H = 660, T = 1, G = 0.14, TH = 0.42;
+const span = 3 * T + 2 * G;
+const base = box(-0.3, -0.3, -0.34, span + 0.6, span + 0.6, 0.3, "base");
+const rest: Box[] = [];
+for (let i = 0; i < 3; i++)
+  for (let j = 0; j < 3; j++) {
+    if (i === 2 && j === 0) {
+      rest.push(box(i * (T + G), j * (T + G), 1.0, T, T, TH, "piece"));
+      rest.push(box(i * (T + G), j * (T + G), 0, T, T, TH, "block", true));
+    } else rest.push(box(i * (T + G), j * (T + G), 0, T, T, TH));
+  }
+const all = [base, ...rest];
+const ps = all.flatMap((b) => faces(b).flatMap((f) => f.pts));
+const xs = ps.map((p) => p[0]), ys = ps.map((p) => p[1]);
+const side = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * 1.22;
+const vb = [(Math.min(...xs) + Math.max(...xs)) / 2 - (side * W) / H / 2, (Math.min(...ys) + Math.max(...ys)) / 2 - side / 2 + 0.25, (side * W) / H, side];
+
+const toPx = ([x, y]: [number, number]) => [((x - vb[0]) / vb[2]) * W, ((y - vb[1]) / vb[3]) * H];
+const lx = 2 * (T + G) + 0.5;
+const dimA = P(0, -0.75, TH), dimB = P(span, -0.75, TH);
+const ticks = [0, 1, 2, 3].map((k) => P((span * k) / 3, -0.75, TH));
+const liftA = P(lx, 0.5, TH), liftB = P(lx, 0.5, 1.0);
+const callouts = [
+  { a: P(lx, 0.5, 1.42), b: P(lx - 0.3, -1.3, 2.4), text: "One token out, then the next", side: "right" },
+  { a: P(0.5, 1.64, TH), b: P(-1.9, 2.3, 1.7), text: "Kernels written for sm_121a, cut into tiles", side: "left" },
+  { a: P(span + 0.3, span / 2, -0.2), b: P(span + 1.2, span / 2 + 1.2, -0.9), text: "128 GB of unified memory: the whole model", side: "right" },
+].map((c) => {
+  const [px, py] = toPx(c.b);
+  let s = c.side;
+  if (s === "right" && px + 190 > W) s = "left";
+  if (s === "left" && px - 190 < 0) s = "right";
+  return { ...c, px, py, side: s };
+});
+const ordered = rest.slice().sort((p, q) => depth(p) - depth(q));
+---
+<div class="drawing" style={`aspect-ratio: ${W} / ${H};`}>
+  <svg viewBox={vb.map((v) => v.toFixed(3)).join(" ")} role="img" aria-label="Drawing: a 3 by 3 grid of tiles on a base plate, one tile lifted in amber over its socket, dimensioned">
+    <defs>
+      <pattern id="hatch-k" width="0.16" height="0.16" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line class="d-hk" x1="0" y1="0" x2="0" y2="0.16" /></pattern>
+      <pattern id="hatch-h" width="0.11" height="0.11" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line class="d-hh" x1="0" y1="0" x2="0" y2="0.11" /></pattern>
+    </defs>
+    {faces(base).map((f) => <polygon class="d-face" points={pts(f.pts)} />)}
+    {faces(base).filter((f) => f.name === "top").map((f) => <polygon class="d-hatch" points={pts(f.pts)} fill="url(#hatch-k)" />)}
+    {ordered.map((b) =>
+      b.ghost ? (
+        faces(b).filter((f) => f.name === "top").map((f) => <polygon class="d-ghost" points={pts(f.pts)} />)
+      ) : (
+        <g class={b.role === "piece" ? "d-lifted" : undefined}>
+          {faces(b).map((f) => <polygon class={b.role === "piece" ? "d-face d-piece" : "d-face"} points={pts(f.pts)} />)}
+          {faces(b).filter((f) => f.name === "top").map((f) => <polygon class="d-hatch" points={pts(f.pts)} fill={b.role === "piece" ? "url(#hatch-h)" : "url(#hatch-k)"} />)}
+        </g>
+      )
+    )}
+    <g class="d-dim">
+      <line x1={dimA[0]} y1={dimA[1]} x2={dimB[0]} y2={dimB[1]} />
+      {ticks.map((q) => <line x1={q[0]} y1={q[1] - 0.06} x2={q[0]} y2={q[1] + 0.06} />)}
+    </g>
+    <line class="d-lift" x1={liftA[0]} y1={liftA[1]} x2={liftB[0]} y2={liftB[1]} />
+    {callouts.map((c) => (
+      <g class="d-lead"><line x1={c.a[0]} y1={c.a[1]} x2={c.b[0]} y2={c.b[1]} /><circle cx={c.a[0]} cy={c.a[1]} r="0.03" /></g>
+    ))}
+  </svg>
+  {callouts.map((c) => (
+    <span class={`callout callout-${c.side}`} style={`left: ${((c.px / W) * 100).toFixed(2)}%; top: ${((c.py / H) * 100).toFixed(2)}%;`} aria-hidden="true">{c.text}</span>
+  ))}
+</div>
+<ul class="drawing-notes" aria-hidden="true">{callouts.map((c) => <li>{c.text}</li>)}</ul>

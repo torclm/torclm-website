@@ -1,0 +1,14 @@
+---
+const cells = [
+  { k: "PROJECT", v: "TorcLM", span: 2 },
+  { k: "STATUS", v: "Pre-alpha", span: 1 },
+  { k: "REV", v: "M2", span: 1, hot: true },
+  { k: "FOR", v: "NVIDIA DGX Spark · GB10", span: 2 },
+  { k: "BUILT BY", v: "AI agents · one engineer's review", span: 2 },
+];
+---
+<dl class="title-block" aria-label="Title block">
+  {cells.map((c) => (
+    <div style={`grid-column: span ${c.span};`}><dt>{c.k}</dt><dd class={c.hot ? "hot" : undefined}>{c.v}</dd></div>
+  ))}
+</dl>

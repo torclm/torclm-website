@@ -1,0 +1,56 @@
+---
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/jetbrains-mono";
+import "../styles/global.css";
+interface Props { title: string; description: string; path?: string }
+const { title, description, path = "/" } = Astro.props;
+const url = new URL(path, Astro.site).href;
+const og = new URL("/og.png", Astro.site).href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="TorcLM: a blueprint drawing of a tile grid, one tile lifted in amber, beside the name and the tagline" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem("torclm-theme"); } catch (e) {}
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <script is:inline defer src="https://cloud.umami.is/script.js" data-website-id="ee3ee4ff-db16-462c-b2e2-e9867db855bb"></script>
+  </head>
+  <body>
+    <slot />
+    <script>
+      const button = document.querySelector<HTMLButtonElement>("[data-theme-switch]");
+      const root = document.documentElement;
+      const sync = () => button?.setAttribute("aria-label", root.dataset.theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      button?.addEventListener("click", () => {
+        root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+        try { localStorage.setItem("torclm-theme", root.dataset.theme); } catch (e) {}
+        sync();
+      });
+      sync();
+    </script>
+  </body>
+</html>
