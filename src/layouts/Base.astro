@@ -50,6 +50,8 @@ const og = new URL("/og.png", Astro.site).href;
         try { localStorage.setItem("torclm-theme", root.dataset.theme); } catch (e) {}
         sync();
       });
+      const syncMeta = () => document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => (m.content = root.dataset.theme === "dark" ? "#121212" : "#f4f4f1"));
+      button?.addEventListener("click", syncMeta);
       sync();
     </script>
   </body>

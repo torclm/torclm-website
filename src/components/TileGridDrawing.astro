@@ -22,13 +22,18 @@ const vb = [(Math.min(...xs) + Math.max(...xs)) / 2 - (side * W) / H / 2, (Math.
 
 const toPx = ([x, y]: [number, number]) => [((x - vb[0]) / vb[2]) * W, ((y - vb[1]) / vb[3]) * H];
 const lx = 2 * (T + G) + 0.5;
-const dimA = P(0, -0.75, TH), dimB = P(span, -0.75, TH);
-const ticks = [0, 1, 2, 3].map((k) => P((span * k) / 3, -0.75, TH));
+// The dimension runs along the base plate's front-left edge and carries a true value: the Spark's 128 GB of unified memory.
+const dy = span + 0.3 + 0.5, dz = -0.34;
+const dimA = P(-0.3, dy, dz), dimB = P(span + 0.3, dy, dz);
+const ticks = [0, 1, 2, 3, 4].map((k) => P(-0.3 + ((span + 0.6) * k) / 4, dy, dz));
+const dimMid = P(span / 2, dy + 0.32, dz);
+const dimAngle = (Math.atan2(dimB[1] - dimA[1], dimB[0] - dimA[0]) * 180) / Math.PI;
+const extA = [P(-0.3, span + 0.3, dz), P(-0.3, dy + 0.08, dz)], extB = [P(span + 0.3, span + 0.3, dz), P(span + 0.3, dy + 0.08, dz)];
 const liftA = P(lx, 0.5, TH), liftB = P(lx, 0.5, 1.0);
 const callouts = [
-  { a: P(lx, 0.5, 1.42), b: P(lx - 0.3, -1.3, 2.4), text: "One token out, then the next", side: "right" },
-  { a: P(0.5, 1.64, TH), b: P(-1.9, 2.3, 1.7), text: "Kernels written for sm_121a, cut into tiles", side: "left" },
-  { a: P(span + 0.3, span / 2, -0.2), b: P(span + 1.2, span / 2 + 1.2, -0.9), text: "128 GB of unified memory: the whole model", side: "right" },
+  { n: 1, a: P(lx, 0.5, 1.42), b: P(lx - 0.3, -1.3, 2.4), text: "One token out, then the next", side: "right", token: true },
+  { n: 2, a: P(0.5, 1.64, TH), b: P(-1.9, 2.3, 1.7), text: "Kernels written for sm_121a, cut into tiles", side: "left", token: false },
+  { n: 3, a: P(span + 0.3, span / 2, -0.2), b: P(span + 1.2, span / 2 + 1.2, -0.9), text: "The whole model stays in unified memory", side: "right", token: false },
 ].map((c) => {
   const [px, py] = toPx(c.b);
   let s = c.side;
@@ -57,16 +62,22 @@ const ordered = rest.slice().sort((p, q) => depth(p) - depth(q));
       )
     )}
     <g class="d-dim">
+      <line x1={extA[0][0]} y1={extA[0][1]} x2={extA[1][0]} y2={extA[1][1]} />
+      <line x1={extB[0][0]} y1={extB[0][1]} x2={extB[1][0]} y2={extB[1][1]} />
       <line x1={dimA[0]} y1={dimA[1]} x2={dimB[0]} y2={dimB[1]} />
-      {ticks.map((q) => <line x1={q[0]} y1={q[1] - 0.06} x2={q[0]} y2={q[1] + 0.06} />)}
+      {ticks.map((q) => <line x1={q[0]} y1={q[1] - 0.05} x2={q[0]} y2={q[1] + 0.05} />)}
+      <text class="d-dim-label" x={dimMid[0]} y={dimMid[1]} text-anchor="middle" transform={`rotate(${dimAngle.toFixed(2)} ${dimMid[0].toFixed(3)} ${dimMid[1].toFixed(3)})`}>128 GB · unified memory</text>
     </g>
-    <line class="d-lift" x1={liftA[0]} y1={liftA[1]} x2={liftB[0]} y2={liftB[1]} />
+    <line class="d-lift d-follows" x1={liftA[0]} y1={liftA[1]} x2={liftB[0]} y2={liftB[1]} />
     {callouts.map((c) => (
-      <g class="d-lead"><line x1={c.a[0]} y1={c.a[1]} x2={c.b[0]} y2={c.b[1]} /><circle cx={c.a[0]} cy={c.a[1]} r="0.03" /></g>
+      <g class={c.token ? "d-lead d-follows" : "d-lead"}><line x1={c.a[0]} y1={c.a[1]} x2={c.b[0]} y2={c.b[1]} /><circle cx={c.a[0]} cy={c.a[1]} r="0.03" /></g>
+    ))}
+    {callouts.map((c) => (
+      <g class={c.token ? "d-balloon d-follows" : "d-balloon"}><circle cx={c.a[0]} cy={c.a[1]} r="0.17" /><text x={c.a[0]} y={c.a[1] + 0.06} text-anchor="middle">{c.n}</text></g>
     ))}
   </svg>
   {callouts.map((c) => (
-    <span class={`callout callout-${c.side}`} style={`left: ${((c.px / W) * 100).toFixed(2)}%; top: ${((c.py / H) * 100).toFixed(2)}%;`} aria-hidden="true">{c.text}</span>
+    <span class={`callout callout-${c.side}${c.token ? " d-follows" : ""}`} style={`left: ${((c.px / W) * 100).toFixed(2)}%; top: ${((c.py / H) * 100).toFixed(2)}%;`} aria-hidden="true">{c.text}</span>
   ))}
 </div>
-<ul class="drawing-notes" aria-hidden="true">{callouts.map((c) => <li>{c.text}</li>)}</ul>
+<ol class="drawing-notes" aria-hidden="true">{callouts.map((c) => <li><span class="note-num">{c.n}</span>{c.text}</li>)}</ol>
