@@ -18,7 +18,7 @@ export const STEPS = [
   { title: "Fetch the model", cmd: "$ hf download Qwen/Qwen3-8B", note: "With the Hugging Face CLI, into your Hugging Face cache, once. The container reads it from there, read-only." },
   {
     title: "Serve it",
-    cmd: `$ [ -f ~/.torclm-key ] ||
+    cmd: `$ [ -s ~/.torclm-key ] ||
     (umask 077; openssl rand -hex 32 > ~/.torclm-key)
 $ export TORCLM_API_KEY="$(cat ~/.torclm-key)"
 $ docker run --rm --gpus all \\
@@ -124,7 +124,7 @@ export const EXAMPLES: { id: string; title: string; text: string; cmd: string; a
     id: "lan",
     title: "On a trusted local network, with a key",
     text: "Listen on every address and require a key. Keep it to a network you trust: the server has no per-connection timeouts, so beyond one, put it behind a reverse proxy with timeouts and TLS.",
-    cmd: `$ [ -f ~/.torclm-key ] ||
+    cmd: `$ [ -s ~/.torclm-key ] ||
     (umask 077; openssl rand -hex 32 > ~/.torclm-key)
 $ export TORCLM_API_KEY="$(cat ~/.torclm-key)"
 $ torclm serve --model Qwen/Qwen3-8B --host 0.0.0.0 --port 8000`,
@@ -135,7 +135,7 @@ $ torclm serve --model Qwen/Qwen3-8B --host 0.0.0.0 --port 8000`,
     title: "With Docker",
     text: "The container does not download models: it reads them from your Hugging Face cache, mounted read-only (the whole `hub` folder, since a snapshot's files are links into its `blobs/`). So fetch the model on the host first, with `hf download` from the Hugging Face CLI. If your cache is not in `~/.cache/huggingface/hub` (you set `HF_HOME` or `HF_HUB_CACHE`), mount that folder instead. With `--offline`, a model missing from the cache stops the server with an error that says to run `hf download`.",
     cmd: `$ hf download Qwen/Qwen3-8B
-$ [ -f ~/.torclm-key ] ||
+$ [ -s ~/.torclm-key ] ||
     (umask 077; openssl rand -hex 32 > ~/.torclm-key)
 $ export TORCLM_API_KEY="$(cat ~/.torclm-key)"
 $ docker run --rm --gpus all \\
