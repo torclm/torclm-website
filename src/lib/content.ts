@@ -129,8 +129,9 @@ $ torclm serve --model Qwen/Qwen3-8B --host 0.0.0.0 --port 8000`,
   {
     id: "docker",
     title: "With Docker",
-    text: "Mount the whole Hugging Face `hub` folder, read-only: a snapshot's files are links into its `blobs/`. A read-only cache cannot take a download, so fetch the model first with `hf download Qwen/Qwen3-8B` and pass `--offline`.",
-    cmd: `$ export TORCLM_API_KEY=<a long random key>
+    text: "The container does not download models: it reads them from your Hugging Face cache, mounted read-only (the whole `hub` folder, since a snapshot's files are links into its `blobs/`). So fetch the model on the host first. With `--offline`, a model missing from the cache stops the server with an error that says to run `hf download`.",
+    cmd: `$ hf download Qwen/Qwen3-8B
+$ export TORCLM_API_KEY=<a long random key>
 $ docker run --rm --gpus all \\
     -e TORCLM_API_KEY -e HF_HUB_CACHE=/hf/hub \\
     -v "$HOME/.cache/huggingface/hub:/hf/hub:ro" \\
