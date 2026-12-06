@@ -122,7 +122,7 @@ h2.narrow { max-width: 15em; }
 .cmd-code { margin: 0; padding: 14px 76px 14px 16px; font-size: 13.5px; line-height: 1.65; white-space: pre; overflow-x: auto; color: var(--text); }
 .cmd-copy { position: absolute; top: 8px; right: 8px; min-height: 32px; padding: 0 10px; background: var(--bg); color: var(--text2); border: 1px solid var(--rule); border-radius: 0; font-size: 12px; cursor: pointer; }
 .cmd-copy:hover { color: var(--text); border-color: var(--line); }
-.t-p { color: var(--dim); }
+.t-p { color: var(--dim); user-select: none; }
 .t-c { font-weight: 700; }
 .t-f { color: var(--t-flag); }
 .t-s { color: var(--t-str); }
@@ -188,7 +188,6 @@ h2.narrow { max-width: 15em; }
 .footer-links { margin-left: auto; display: flex; gap: 24px; font: 500 14px/1 "JetBrains Mono Variable", monospace; }
 .footer-links a { padding: 12px 0; }
 
-/* Smaller screens */
 /* Docs page */
 .docs-head { gap: 24px; padding-top: 72px; padding-bottom: 56px; }
 .eyebrow { font-size: 13px; color: var(--dim); letter-spacing: 0.04em; }
@@ -213,6 +212,7 @@ h2.narrow { max-width: 15em; }
 .options td:nth-child(2) { width: 20%; font-size: 14px; }
 .options td:nth-child(2) code { font-size: 13px; }
 
+/* Smaller screens */
 @media (max-width: 1100px) {
   .hero-body { grid-template-columns: 1fr; padding: 32px 28px 48px; }
   .hero-drawing { max-width: 640px; }
@@ -247,6 +247,7 @@ h2.narrow { max-width: 15em; }
   .models-group th { padding-top: 18px !important; }
   .options th[scope="row"], .options td:nth-child(2) { width: auto; }
   .docs-tags .spec-row { grid-template-columns: 1fr; }
+  .muted code, .lede code, .step-note code { white-space: normal; overflow-wrap: anywhere; }
   .scale-wide { display: none; }
   .scale-compact { display: block; }
   .milestones { border-right: 0; }

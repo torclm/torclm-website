@@ -1,13 +1,13 @@
 // Every fact on the page, in one place. Sources: the engine's README, CHANGELOG, release notes and docs/roadmap.md
 // (github.com/torclm/torclm). Speed figures are the README's; keep them in step with it.
+export const VERSION = "0.1.0";
 export const GITHUB = "https://github.com/torclm/torclm";
-export const RELEASE = "https://github.com/torclm/torclm/releases/latest";
+export const RELEASE = `https://github.com/torclm/torclm/releases/tag/v${VERSION}`;
 export const SERVING = "https://github.com/torclm/torclm/blob/main/docs/serving.md";
 export const QWEN3 = "https://github.com/torclm/torclm/blob/main/docs/qwen3.md";
 export const IMAGE = "ghcr.io/torclm/torclm";
 export const ROADMAP = "https://github.com/torclm/torclm/blob/main/docs/roadmap.md";
 export const DESIGN = "https://github.com/torclm/torclm/blob/main/docs/design.md";
-export const VERSION = "0.1.0";
 export const TAGLINE = "Tokens On Rust and CUDA, for language models";
 export const BOOK = "TorcLM: Building an LLM Inference Engine in Rust for the DGX Spark";
 export const WHAT =
@@ -15,17 +15,17 @@ export const WHAT =
 
 export const STEPS = [
   { title: "Pull the image", cmd: `$ docker pull ${IMAGE}:${VERSION}`, note: "The release's binary and nothing else, with signed provenance and an SBOM." },
-  { title: "Fetch the model", cmd: "$ hf download Qwen/Qwen3-8B", note: "Into your Hugging Face cache, once. The container reads it from there, read-only." },
+  { title: "Fetch the model", cmd: "$ hf download Qwen/Qwen3-8B", note: "With the Hugging Face CLI, into your Hugging Face cache, once. The container reads it from there, read-only." },
   {
     title: "Serve it",
-    cmd: `$ export TORCLM_API_KEY=<a long random key>
+    cmd: `$ export TORCLM_API_KEY="$(openssl rand -hex 32)"
 $ docker run --rm --gpus all \\
     -e TORCLM_API_KEY -e HF_HUB_CACHE=/hf/hub \\
     -v "$HOME/.cache/huggingface/hub:/hf/hub:ro" \\
     -p 127.0.0.1:8000:8000 \\
     ${IMAGE}:${VERSION} \\
     serve --model Qwen/Qwen3-8B --offline --host 0.0.0.0`,
-    note: "The port stays on this machine. docker stop ends the server cleanly.",
+    note: "The first line makes a random key; clients need it, so keep it. The port stays on this machine, and docker stop ends the server cleanly.",
   },
   { title: "Point your agent at it", cmd: "http://127.0.0.1:8000/v1", note: "In OpenCode or any OpenAI client: this base URL, the key, and the model Qwen/Qwen3-8B." },
 ];
@@ -52,7 +52,7 @@ export const MODELS_NEXT = [
 
 export const FIGURES = [
   { v: "14.2", unit: "tokens/s", what: "One request, short prompt." },
-  { v: "102", unit: "tokens/s", what: "Eight requests at once, in total." },
+  { v: "102", unit: "tokens/s", what: "Eight requests at once, at 1K context, in total." },
   { v: "1.55", unit: "s", what: "To the first token of a 4,000-token prompt." },
 ];
 export const FIGURES_NOTE = "DGX Spark, Qwen3-8B in BF16, 0.1.0's release checks, the server's defaults, median of 5 runs. Decode measured on the engine core.";
@@ -103,12 +103,12 @@ export const OPTIONS: { name: string; def: string; what: string }[] = [
   { name: "`--max-num-seqs`", def: "`8`", what: "Requests running at once. More wait; they are not refused." },
   { name: "`--max-num-batched-tokens`", def: "`2048`", what: "Rows one step computes at most." },
   { name: "`--long-prefill-token-threshold`", def: "`512`", what: "Rows of a prompt chunk while another request runs. A prompt alone is not cut." },
-  { name: "`--reproducible`", def: "off", what: "The same reply, bit for bit, whatever runs beside it. Costs 18 to 21 % of the speed." },
+  { name: "`--reproducible`", def: "off", what: "The same reply, bit for bit, whatever runs beside it. Costs 18 to 21 % of one request's decode speed." },
   { name: "`--enable-prefix-caching`, `--no-enable-prefix-caching`", def: "on", what: "The prefix cache: a conversation's earlier prompt is read once, not at every turn." },
   { name: "`--log-level`", def: "`info`", what: "One line per request on standard error; never a prompt, a reply or a key." },
 ];
 export const OPTIONS_NOTE =
-  "The names are vLLM's where the meaning is the same, so a command written for `vllm serve` reads the same way. A few vLLM options are accepted with no effect, so a pasted command still starts (`--enable-auto-tool-choice`, `--tool-call-parser hermes`, `--reasoning-parser qwen3`, `--trust-remote-code`, and `--dtype auto`, `--tensor-parallel-size 1`, `--block-size 16` at the value TorcLM already uses); one start-up line says so. Any other option is refused.";
+  "The names are vLLM's where the meaning is the same, so a command written for `vllm serve` reads the same way. A few vLLM options are accepted with no effect, so a pasted command still starts, and one start-up line says so: `--enable-auto-tool-choice`, `--tool-call-parser hermes`, `--reasoning-parser qwen3`, `--trust-remote-code`, and, at the value TorcLM already uses and no other, `--dtype auto|bfloat16`, `--tensor-parallel-size 1`, `--kv-cache-dtype auto`, `--block-size 16`, `--enable-chunked-prefill`, `--enforce-eager`. Any other option is refused.";
 
 export const EXAMPLES: { id: string; title: string; text: string; cmd: string; after?: string }[] = [
   {
@@ -122,16 +122,16 @@ export const EXAMPLES: { id: string; title: string; text: string; cmd: string; a
     id: "lan",
     title: "On a trusted local network, with a key",
     text: "Listen on every address and require a key. Keep it to a network you trust: the server has no per-connection timeouts, so beyond one, put it behind a reverse proxy with timeouts and TLS.",
-    cmd: `$ export TORCLM_API_KEY=<a long random key>
+    cmd: `$ export TORCLM_API_KEY="$(openssl rand -hex 32)"
 $ torclm serve --model Qwen/Qwen3-8B --host 0.0.0.0 --port 8000`,
     after: "Clients send `Authorization: Bearer <key>`. Clients that reach the server by a name rather than an IP address need `--allowed-host <name>`.",
   },
   {
     id: "docker",
     title: "With Docker",
-    text: "The container does not download models: it reads them from your Hugging Face cache, mounted read-only (the whole `hub` folder, since a snapshot's files are links into its `blobs/`). So fetch the model on the host first. With `--offline`, a model missing from the cache stops the server with an error that says to run `hf download`.",
+    text: "The container does not download models: it reads them from your Hugging Face cache, mounted read-only (the whole `hub` folder, since a snapshot's files are links into its `blobs/`). So fetch the model on the host first, with `hf download` from the Hugging Face CLI. If your cache is not in `~/.cache/huggingface/hub` (you set `HF_HOME` or `HF_HUB_CACHE`), mount that folder instead. With `--offline`, a model missing from the cache stops the server with an error that says to run `hf download`.",
     cmd: `$ hf download Qwen/Qwen3-8B
-$ export TORCLM_API_KEY=<a long random key>
+$ export TORCLM_API_KEY="$(openssl rand -hex 32)"
 $ docker run --rm --gpus all \\
     -e TORCLM_API_KEY -e HF_HUB_CACHE=/hf/hub \\
     -v "$HOME/.cache/huggingface/hub:/hf/hub:ro" \\
@@ -143,7 +143,7 @@ $ docker run --rm --gpus all \\
   {
     id: "agent",
     title: "A context sized for a coding agent",
-    text: "40,960 tokens is Qwen3's own context and the server's default, written out here. A prompt that does not fit is refused with OpenAI's `context_length_exceeded`, which OpenCode answers by compacting the conversation and trying again. The prefix cache, on by default, keeps the agent's long system prompt and tool definitions from one call to the next.",
+    text: "This changes nothing: 40,960 tokens is Qwen3's own context and the server's default, written out so the command says it. A prompt that does not fit is refused with OpenAI's `context_length_exceeded`, which OpenCode answers by compacting the conversation and trying again. The prefix cache, on by default, keeps the agent's long system prompt and tool definitions from one call to the next.",
     cmd: `$ torclm serve --model Qwen/Qwen3-8B --max-model-len 40960`,
   },
   {
@@ -159,7 +159,7 @@ $ docker run --rm --gpus all \\
       },
       "max_position_embeddings": 131072
     }'`,
-    after: "Fit the factor to the length you need: 2.0 serves 65,536 tokens. One request of 131,072 tokens fills the default 18 GiB pool, so a second one waits. A long prompt the cache has not seen is slow until M4 (about 45 s at 32,000 tokens, 9 minutes at 120,000); the next turn, from the cache, takes seconds.",
+    after: "Fit the factor to the length you need: 2.0 serves 65,536 tokens, with `--max-model-len 65536` and `max_position_embeddings` set to 65536 or left out. One request of 131,072 tokens fills the default 18 GiB pool, so a second one waits. A long prompt the cache has not seen is slow until M4 (about 45 s at 32,000 tokens, 9 minutes at 120,000); the next turn, from the cache, takes seconds.",
   },
   {
     id: "pool",

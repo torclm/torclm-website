@@ -14,8 +14,8 @@ const archive = `torclm-${VERSION}-aarch64-linux-sm_121a`;
   description={`How to run TorcLM ${VERSION} on a DGX Spark: the container image, the archive, every torclm serve option and a few commands to start from.`}
   path="/docs/"
 >
+  <Nav />
   <main class="sheet">
-    <Nav />
     <header class="band docs-head" style="border-top: 0;">
       <p class="eyebrow mono">Docs · {VERSION}</p>
       <h1>Run TorcLM.</h1>
@@ -69,7 +69,7 @@ $ ./${archive}/torclm check`} />
           <span class="note-num step-num">1</span>
           <div class="step-body">
             <p class="step-title">Start the server</p>
-            <Cmd code={`$ export TORCLM_API_KEY=<a long random key>
+            <Cmd code={`$ export TORCLM_API_KEY="$(openssl rand -hex 32)"
 $ torclm serve --model Qwen/Qwen3-8B --port 8000`} />
             <p class="muted step-note">Or with Docker, <a class="text-link" href="#docker">below</a>.</p>
           </div>
@@ -112,7 +112,7 @@ model     Qwen/Qwen3-8B`} />
           <article id={e.id} class="example" aria-labelledby={`${e.id}-title`}>
             <h3 id={`${e.id}-title`} class="example-title"><a href={`#${e.id}`}>{e.title}</a></h3>
             <p class="muted">{parts(e.text).map((x) => (x.code ? <code class="mono">{x.p}</code> : x.p))}</p>
-            <Cmd code={e.cmd} />
+            <Cmd code={e.cmd} label={e.title} />
             {e.after && <p class="muted example-after">{parts(e.after).map((x) => (x.code ? <code class="mono">{x.p}</code> : x.p))}</p>}
           </article>
         ))}

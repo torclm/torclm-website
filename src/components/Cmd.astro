@@ -1,8 +1,8 @@
 ---
 // A shell command, coloured at build time, with a copy button. Lines that start with "$ " are commands:
 // the copy drops the prompt and keeps continuation lines as they are.
-interface Props { code: string; copy?: boolean }
-const { code, copy = true } = Astro.props;
+interface Props { code: string; copy?: boolean; label?: string }
+const { code, copy = true, label = "the command" } = Astro.props;
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const span = (c: string, s: string) => `<span class="t-${c}">${esc(s)}</span>`;
@@ -24,8 +24,8 @@ function colour(src: string) {
 const text = code.split("\n").map((l) => (l.startsWith("$ ") ? l.slice(2) : l)).join("\n");
 ---
 <div class="cmd">
-  <pre class="cmd-code mono"><code set:html={colour(code)} /></pre>
-  {copy && <button type="button" class="cmd-copy mono" data-copy={text} aria-label="Copy the command"><span aria-live="polite">Copy</span></button>}
+  <pre class="cmd-code mono" tabindex="0" aria-label={`Command: ${label}`}><code set:html={colour(code)} /></pre>
+  {copy && <button type="button" class="cmd-copy mono" data-copy={text} aria-label={`Copy: ${label}`}><span aria-live="polite">Copy</span></button>}
 </div>
 
 <script>
