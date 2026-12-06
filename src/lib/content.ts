@@ -18,18 +18,15 @@ export const STEPS = [
   { title: "Fetch the model", cmd: "$ hf download Qwen/Qwen3-8B", note: "With the Hugging Face CLI, into your Hugging Face cache, once. The container reads it from there, read-only." },
   {
     title: "Serve it",
-    cmd: `$ [ -s ~/.torclm-key ] ||
-    (umask 077; openssl rand -hex 32 > ~/.torclm-key)
-$ export TORCLM_API_KEY="$(cat ~/.torclm-key)"
-$ docker run --rm --gpus all \\
-    -e TORCLM_API_KEY -e HF_HUB_CACHE=/hf/hub \\
+    cmd: `$ docker run --rm --gpus all \\
+    -e HF_HUB_CACHE=/hf/hub \\
     -v "$HOME/.cache/huggingface/hub:/hf/hub:ro" \\
     -p 127.0.0.1:8000:8000 \\
     ${IMAGE}:${VERSION} \\
     serve --model Qwen/Qwen3-8B --offline --host 0.0.0.0`,
-    note: "The first line makes a key once, in ~/.torclm-key, readable by you only; cat ~/.torclm-key shows it for your clients. The port stays on this machine, and docker stop ends the server cleanly.",
+    note: "The port stays on this machine, so no key is needed. docker stop ends the server cleanly.",
   },
-  { title: "Point your agent at it", cmd: "http://127.0.0.1:8000/v1", note: "In OpenCode or any OpenAI client: this base URL, the key, and the model Qwen/Qwen3-8B." },
+  { title: "Point your agent at it", cmd: "http://127.0.0.1:8000/v1", note: "In OpenCode or any OpenAI client: this base URL and the model Qwen/Qwen3-8B. Serving other machines? Add a key first: see the docs." },
 ];
 
 export const SERVES: { k: string; v: string; code?: string }[] = [
@@ -118,12 +115,12 @@ export const EXAMPLES: { id: string; title: string; text: string; cmd: string; a
     title: "On this machine",
     text: "The shortest start: the server listens on `127.0.0.1:8000`, so only this machine reaches it. A model missing from the Hugging Face cache is downloaded into it once.",
     cmd: `$ torclm serve --model Qwen/Qwen3-8B`,
-    after: "Set `TORCLM_API_KEY` before starting to require a key here too.",
+    after: "No key is needed while the server stays on this machine. Clients that ask for one can send any value; with no key set, the server checks none.",
   },
   {
     id: "lan",
     title: "On a trusted local network, with a key",
-    text: "Listen on every address and require a key. Keep it to a network you trust: the server has no per-connection timeouts, so beyond one, put it behind a reverse proxy with timeouts and TLS.",
+    text: "As soon as other machines can reach the server, give it a key: with none, anyone on the network can use the model, and the server warns at start. Keep it to a network you trust: the server has no per-connection timeouts, so beyond one, put it behind a reverse proxy with timeouts and TLS.",
     cmd: `$ [ -s ~/.torclm-key ] ||
     (umask 077; openssl rand -hex 32 > ~/.torclm-key)
 $ export TORCLM_API_KEY="$(cat ~/.torclm-key)"
@@ -135,16 +132,13 @@ $ torclm serve --model Qwen/Qwen3-8B --host 0.0.0.0 --port 8000`,
     title: "With Docker",
     text: "The container does not download models: it reads them from your Hugging Face cache, mounted read-only (the whole `hub` folder, since a snapshot's files are links into its `blobs/`). So fetch the model on the host first, with `hf download` from the Hugging Face CLI. If your cache is not in `~/.cache/huggingface/hub` (you set `HF_HOME` or `HF_HUB_CACHE`), mount that folder instead. With `--offline`, a model missing from the cache stops the server with an error that says to run `hf download`.",
     cmd: `$ hf download Qwen/Qwen3-8B
-$ [ -s ~/.torclm-key ] ||
-    (umask 077; openssl rand -hex 32 > ~/.torclm-key)
-$ export TORCLM_API_KEY="$(cat ~/.torclm-key)"
 $ docker run --rm --gpus all \\
-    -e TORCLM_API_KEY -e HF_HUB_CACHE=/hf/hub \\
+    -e HF_HUB_CACHE=/hf/hub \\
     -v "$HOME/.cache/huggingface/hub:/hf/hub:ro" \\
     -p 127.0.0.1:8000:8000 \\
     ${IMAGE}:${VERSION} \\
     serve --model Qwen/Qwen3-8B --offline --host 0.0.0.0`,
-    after: "`--host 0.0.0.0` is needed inside the container; the `-p` mapping decides who reaches it. Write `-p 8000:8000` to serve a trusted local network. `docker stop` ends the server cleanly, and `docker logs` shows its lines.",
+    after: "`--host 0.0.0.0` is needed inside the container; the `-p` mapping decides who reaches it. Here it stays on this machine. To serve a trusted local network, write `-p 8000:8000` and give it a key: run the two key lines of the trusted-network example first, and add `-e TORCLM_API_KEY` to `docker run`. `docker stop` ends the server cleanly, and `docker logs` shows its lines.",
   },
   {
     id: "agent",
