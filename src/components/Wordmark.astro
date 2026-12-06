@@ -1,0 +1,5 @@
+---
+interface Props { size?: number }
+const { size = 21 } = Astro.props;
+---
+<span class="wordmark" style={`font-size: ${size}px;`}><span class="wm-torc">Torc</span><span class="wm-lm">LM</span></span>

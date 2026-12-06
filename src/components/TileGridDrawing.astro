@@ -1,0 +1,83 @@
+---
+// The hero drawing: a 3x3 tile grid on a base plate (the DGX Spark), one tile lifted over its dashed socket,
+// a dimension line and three callouts. Colours come from the theme (CSS variables), so one drawing serves both themes.
+import { box, depth, faces, P, pts, type Box } from "../lib/iso";
+
+const W = 700, H = 660, T = 1, G = 0.14, TH = 0.42;
+const span = 3 * T + 2 * G;
+const base = box(-0.3, -0.3, -0.34, span + 0.6, span + 0.6, 0.3, "base");
+const rest: Box[] = [];
+for (let i = 0; i < 3; i++)
+  for (let j = 0; j < 3; j++) {
+    if (i === 2 && j === 0) {
+      rest.push(box(i * (T + G), j * (T + G), 1.0, T, T, TH, "piece"));
+      rest.push(box(i * (T + G), j * (T + G), 0, T, T, TH, "block", true));
+    } else rest.push(box(i * (T + G), j * (T + G), 0, T, T, TH));
+  }
+const all = [base, ...rest];
+const ps = all.flatMap((b) => faces(b).flatMap((f) => f.pts));
+const xs = ps.map((p) => p[0]), ys = ps.map((p) => p[1]);
+const side = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * 1.22;
+const vb = [(Math.min(...xs) + Math.max(...xs)) / 2 - (side * W) / H / 2, (Math.min(...ys) + Math.max(...ys)) / 2 - side / 2 + 0.25, (side * W) / H, side];
+
+const toPx = ([x, y]: [number, number]) => [((x - vb[0]) / vb[2]) * W, ((y - vb[1]) / vb[3]) * H];
+const lx = 2 * (T + G) + 0.5;
+// The dimension runs along the base plate's front-left edge and carries a true value: the Spark's 128 GB of unified memory.
+const dy = span + 0.3 + 0.5, dz = -0.34;
+const dimA = P(-0.3, dy, dz), dimB = P(span + 0.3, dy, dz);
+const ticks = [0, 1, 2, 3, 4].map((k) => P(-0.3 + ((span + 0.6) * k) / 4, dy, dz));
+const dimMid = P(span / 2, dy + 0.32, dz);
+const dimAngle = (Math.atan2(dimB[1] - dimA[1], dimB[0] - dimA[0]) * 180) / Math.PI;
+const extA = [P(-0.3, span + 0.3, dz), P(-0.3, dy + 0.08, dz)], extB = [P(span + 0.3, span + 0.3, dz), P(span + 0.3, dy + 0.08, dz)];
+const liftA = P(lx, 0.5, TH), liftB = P(lx, 0.5, 1.0);
+const callouts = [
+  { n: 1, a: P(lx, 0.5, 1.42), b: P(lx - 0.3, -1.3, 2.4), text: "One token out, then the next", side: "right", token: true },
+  { n: 2, a: P(0.5, 1.64, TH), b: P(-1.9, 2.3, 1.7), text: "Kernels written for sm_121a, cut into tiles", side: "left", token: false },
+  { n: 3, a: P(span + 0.3, span / 2, -0.2), b: P(span + 1.2, span / 2 + 1.2, -0.9), text: "The whole model stays in unified memory", side: "right", token: false },
+].map((c) => {
+  const [px, py] = toPx(c.b);
+  let s = c.side;
+  if (s === "right" && px + 190 > W) s = "left";
+  if (s === "left" && px - 190 < 0) s = "right";
+  return { ...c, px, py, side: s };
+});
+const ordered = rest.slice().sort((p, q) => depth(p) - depth(q));
+---
+<div class="drawing" style={`aspect-ratio: ${W} / ${H};`}>
+  <svg viewBox={vb.map((v) => v.toFixed(3)).join(" ")} role="img" aria-label="Drawing: a 3 by 3 grid of tiles on a base plate, one tile lifted in amber over its socket, dimensioned">
+    <defs>
+      <pattern id="hatch-k" width="0.16" height="0.16" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line class="d-hk" x1="0" y1="0" x2="0" y2="0.16" /></pattern>
+      <pattern id="hatch-h" width="0.11" height="0.11" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line class="d-hh" x1="0" y1="0" x2="0" y2="0.11" /></pattern>
+    </defs>
+    {faces(base).map((f) => <polygon class="d-face" points={pts(f.pts)} />)}
+    {faces(base).filter((f) => f.name === "top").map((f) => <polygon class="d-hatch" points={pts(f.pts)} fill="url(#hatch-k)" />)}
+    {ordered.map((b) =>
+      b.ghost ? (
+        faces(b).filter((f) => f.name === "top").map((f) => <polygon class="d-ghost" points={pts(f.pts)} />)
+      ) : (
+        <g class={b.role === "piece" ? "d-lifted" : undefined}>
+          {faces(b).map((f) => <polygon class={b.role === "piece" ? "d-face d-piece" : "d-face"} points={pts(f.pts)} />)}
+          {faces(b).filter((f) => f.name === "top").map((f) => <polygon class="d-hatch" points={pts(f.pts)} fill={b.role === "piece" ? "url(#hatch-h)" : "url(#hatch-k)"} />)}
+        </g>
+      )
+    )}
+    <g class="d-dim">
+      <line x1={extA[0][0]} y1={extA[0][1]} x2={extA[1][0]} y2={extA[1][1]} />
+      <line x1={extB[0][0]} y1={extB[0][1]} x2={extB[1][0]} y2={extB[1][1]} />
+      <line x1={dimA[0]} y1={dimA[1]} x2={dimB[0]} y2={dimB[1]} />
+      {ticks.map((q) => <line x1={q[0]} y1={q[1] - 0.05} x2={q[0]} y2={q[1] + 0.05} />)}
+      <text class="d-dim-label" x={dimMid[0]} y={dimMid[1]} text-anchor="middle" transform={`rotate(${dimAngle.toFixed(2)} ${dimMid[0].toFixed(3)} ${dimMid[1].toFixed(3)})`}>128 GB · unified memory</text>
+    </g>
+    <line class="d-lift d-follows" x1={liftA[0]} y1={liftA[1]} x2={liftB[0]} y2={liftB[1]} />
+    {callouts.map((c) => (
+      <g class={c.token ? "d-lead d-follows" : "d-lead"}><line x1={c.a[0]} y1={c.a[1]} x2={c.b[0]} y2={c.b[1]} /><circle cx={c.a[0]} cy={c.a[1]} r="0.03" /></g>
+    ))}
+    {callouts.map((c) => (
+      <g class={c.token ? "d-balloon d-follows" : "d-balloon"}><circle cx={c.a[0]} cy={c.a[1]} r="0.17" /><text x={c.a[0]} y={c.a[1] + 0.06} text-anchor="middle">{c.n}</text></g>
+    ))}
+  </svg>
+  {callouts.map((c) => (
+    <span class={`callout callout-${c.side}${c.token ? " d-follows" : ""}`} style={`left: ${((c.px / W) * 100).toFixed(2)}%; top: ${((c.py / H) * 100).toFixed(2)}%;`} aria-hidden="true">{c.text}</span>
+  ))}
+</div>
+<ol class="drawing-notes" aria-hidden="true">{callouts.map((c) => <li><span class="note-num">{c.n}</span>{c.text}</li>)}</ol>

@@ -1,0 +1,26 @@
+---
+// Milliseconds per generated token, Qwen3-8B, one request: the BF16 floor (~60 ms) and today (~70 ms). Source: the engine's README.
+const x = (ms: number) => 40 + ms * 9.5;
+const ticks = Array.from({ length: 17 }, (_, i) => i * 5);
+---
+<svg class="scale scale-wide" viewBox="0 0 820 170" role="img" aria-label="Scale in milliseconds per token: the floor near 60 ms in BF16, today about 70 ms; 4-bit weights (M4) and drafting (M6) will lower the floor">
+  <line class="s-axis" x1="40" y1="70" x2="800" y2="70" />
+  {ticks.map((v) => <line class={v % 20 === 0 ? "s-tick s-major" : "s-tick"} x1={x(v)} y1="70" x2={x(v)} y2={v % 20 === 0 ? 84 : 76} />)}
+  {ticks.filter((v) => v % 20 === 0).map((v) => <text class="s-num" x={x(v)} y="104" text-anchor="middle">{v}</text>)}
+  <line class="s-floor" x1={x(60)} y1="26" x2={x(60)} y2="70" />
+  <text class="s-label" x={x(60)} y="18" text-anchor="middle">Floor in BF16: about 60 ms</text>
+  <rect class="s-today" x={x(70) - 6} y="118" width="12" height="12" transform={`rotate(45 ${x(70)} 124)`} />
+  <text class="s-label s-plain" x={x(70)} y="156" text-anchor="middle">Today: about 70 ms</text>
+  <path class="s-arrow" d={`M${x(60)} 44 H${x(60) - 200}`} />
+  <path class="s-head" d={`M${x(60) - 200} 38 l-10 6 l10 6 z`} />
+</svg>
+<svg class="scale scale-compact" viewBox="0 0 360 150" role="img" aria-label="Scale in milliseconds per token: the floor near 60 ms in BF16, today about 70 ms">
+  <line class="s-axis" x1="20" y1="60" x2="340" y2="60" />
+  {[0, 10, 20, 30, 40, 50, 60, 70, 80].map((v) => <line class={v % 20 === 0 ? "s-tick s-major" : "s-tick"} x1={20 + v * 4} y1="60" x2={20 + v * 4} y2={v % 20 === 0 ? 72 : 66} />)}
+  {[0, 20, 40, 60, 80].map((v) => <text class="s-num" x={20 + v * 4} y="90" text-anchor="middle">{v}</text>)}
+  <line class="s-floor" x1="260" y1="22" x2="260" y2="60" />
+  <text class="s-label" x="256" y="16" text-anchor="end">Floor, BF16: ~60 ms</text>
+  <rect class="s-today" x="294" y="102" width="12" height="12" transform="rotate(45 300 108)" />
+  <text class="s-label s-plain" x="300" y="138" text-anchor="middle">Today: ~70 ms</text>
+</svg>
+<p class="scale-note">The dashed arrow: 4-bit weights (M4) and drafting (M6) will lower the floor. Milliseconds per generated token, Qwen3-8B, one request.</p>

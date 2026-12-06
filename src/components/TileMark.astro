@@ -1,0 +1,6 @@
+---
+import type { State } from "../lib/content";
+interface Props { state: State; inverse?: boolean }
+const { state, inverse = false } = Astro.props;
+---
+<svg class={`tile-mark tm-${state}${inverse ? " tm-inverse" : ""}`} width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L22 8 L12 13 L2 8 Z" /></svg>
