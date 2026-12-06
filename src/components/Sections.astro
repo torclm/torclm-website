@@ -1,33 +1,90 @@
 ---
 import SpeedScale from "./SpeedScale.astro";
 import TileMark from "./TileMark.astro";
-import { BOOK, BUILT, GITHUB, MILESTONES, ROADMAP, STATE_LABEL, WILL_BE } from "../lib/content";
+import {
+  BOOK, BUILT, FIGURES, FIGURES_NOTE, GITHUB, MILESTONES, MODELS_NEXT, MODELS_NOW, RELEASE, ROADMAP, SERVES, STATE_LABEL, STEPS, VERSION,
+} from "../lib/content";
 ---
-<section id="why" class="band sheet why" aria-labelledby="why-title">
-  <div class="why-text">
-    <h2 id="why-title">The Spark's speed limit is its memory.</h2>
-    <p>Every generated token reads every weight. For Qwen3-8B that is 15.1 GB a token, and the Spark streams about 250 GB/s. So a token can't take much less than 60 ms in BF16.</p>
-    <p>TorcLM is measured against that floor, and will lower it: 4-bit weights (NVFP4, milestone M4) read under a third of the bytes, and drafting (M6) proposes several tokens for one read.</p>
+<section id="run" class="band sheet split" aria-labelledby="run-title">
+  <div class="split-text">
+    <h2 id="run-title">From the archive to your agent in four steps.</h2>
+    <p class="muted">No installer yet: one archive for the Spark, checked by its hash. It needs a GB10 chip, aarch64 Linux and a CUDA 13 driver (R580 or later).</p>
+    <p class="muted">The server speaks the OpenAI API on your machine, so any of its clients works: OpenCode, or your own scripts.</p>
   </div>
-  <div class="why-scale"><SpeedScale /></div>
+  <ol class="steps">
+    {STEPS.map((s, i) => (
+      <li class="step">
+        <span class="note-num step-num">{i + 1}</span>
+        <div class="step-body">
+          <p class="step-title">{i === 0 ? <a href={RELEASE}>{s.title}</a> : s.title}</p>
+          <pre class="step-cmd mono">{s.cmd}</pre>
+          {s.note && <p class="muted step-note">{s.note}</p>}
+        </div>
+      </li>
+    ))}
+  </ol>
 </section>
 
-<section id="will" class="band sheet" aria-labelledby="will-title">
-  <h2 id="will-title" class="narrow">What it will be: one machine, and the agents on your desk.</h2>
-  <div class="will-grid">
-    {WILL_BE.map((w) => <div class="will-item"><p class="will-title">{w.title}</p><p class="muted">{w.text}</p></div>)}
+<section id="serves" class="band sheet split" aria-labelledby="serves-title">
+  <div class="split-text">
+    <h2 id="serves-title">What 0.1 serves, and what it does not yet.</h2>
+    <p class="muted">A first version that works in full for one person and a few agents. What is missing is written down, with the milestone that brings it.</p>
   </div>
+  <dl class="spec">
+    {SERVES.map((r) => (
+      <div class="spec-row">
+        <dt>{r.k}</dt>
+        <dd>{r.code ? <Fragment>{r.v.split(r.code)[0]}<code class="mono">{r.code}</code>{r.v.split(r.code)[1]}</Fragment> : r.v}</dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<section id="models" class="band sheet" aria-labelledby="models-title">
+  <div class="band-head">
+    <h2 id="models-title">The models it serves, and the ones coming next.</h2>
+    <p class="muted">The whole model stays in the Spark's 128 GB of unified memory: nothing is offloaded to the CPU or the disk.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="models">
+      <thead><tr><th scope="col">MODEL</th><th scope="col">STATE</th><th scope="col">NOTES</th></tr></thead>
+      <tbody>
+        <tr class="models-group"><th scope="rowgroup" colspan="3">IN {VERSION}</th></tr>
+        {MODELS_NOW.map((m) => <tr><th scope="row">{m.name}</th><td class="mono">{m.state}</td><td class="muted">{m.note}</td></tr>)}
+      </tbody>
+      <tbody>
+        <tr class="models-group"><th scope="rowgroup" colspan="3">COMING NEXT</th></tr>
+        {MODELS_NEXT.map((m) => <tr><th scope="row">{m.name}</th><td class="mono">{m.state}</td><td class="muted">{m.note}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="speed" class="band sheet" aria-labelledby="speed-title">
+  <div class="split split-inner">
+    <div class="split-text">
+      <h2 id="speed-title">The memory sets the pace.</h2>
+      <p class="muted">Every new token reads every weight. For Qwen3-8B that is 15.1 GB, and the Spark streams about 250 GB/s: no token comes much faster than 60 ms. TorcLM runs at about 70 ms today, on kernels written to be read.</p>
+      <p class="muted">Making them fast is the next milestone, M4. Until it lands, TorcLM is not compared with vLLM or SGLang.</p>
+    </div>
+    <div class="split-figure"><SpeedScale /></div>
+  </div>
+  <div class="figures">
+    {FIGURES.map((f) => <div class="figure"><p class="figure-v">{f.v}<span class="figure-unit">{f.unit}</span></p><p class="muted">{f.what}</p></div>)}
+  </div>
+  <p class="figures-note mono">{FIGURES_NOTE}</p>
 </section>
 
 <section id="road" class="band sheet" aria-labelledby="road-title">
-  <div class="road-head">
-    <h2 id="road-title" class="display">Nine milestones, from M0 to 1.0.</h2>
-    <p class="muted">Each one ends with its tests and a walkthrough a person can follow. No dates: the project moves at the pace of its review. <a class="text-link" href={ROADMAP}>The full roadmap</a></p>
+  <div class="band-head">
+    <h2 id="road-title" class="display">Nine milestones to 1.0.</h2>
+    <p class="muted">Each ends with its tests and a walkthrough a person can follow. No dates: the project moves at the pace of its review. <a class="text-link" href={ROADMAP}>The full roadmap</a></p>
   </div>
-  <ol class="milestones">
+  <ol id="milestones" class="milestones">
     {MILESTONES.map((m) => (
-      <li class={`ms ms-${m.state}`}>
-        <TileMark state={m.state === "verified" ? "done" : m.state} inverse={m.state === "verified"} />
+      <li class={`ms ms-${m.state}`} data-state={m.state}>
+        {m.state === "released" && <span class="ms-fill" aria-hidden="true"></span>}
+        <TileMark state={m.state} />
         <span class="ms-id">{m.id}</span>
         <span class="ms-name">{m.name}</span>
         <span class="ms-state">{STATE_LABEL[m.state]}</span>
@@ -45,10 +102,10 @@ import { BOOK, BUILT, GITHUB, MILESTONES, ROADMAP, STATE_LABEL, WILL_BE } from "
 </section>
 
 <section class="band sheet closing" aria-labelledby="closing-title">
-  <h2 id="closing-title" class="display">Follow the build.</h2>
-  <p class="muted closing-text">Every milestone lands as a pull request with its tests and a walkthrough. Watch the repository to see each one arrive.</p>
+  <h2 id="closing-title" class="display">It works, it is checked, and it is young.</h2>
+  <p class="muted closing-text">{VERSION} is pre-alpha. Try it on your Spark, tell us what breaks, and watch the repository for M4.</p>
   <div class="actions">
-    <a class="button" href={GITHUB}>Follow the build on GitHub</a>
-    <a class="text-link mono" href={ROADMAP}>Read the roadmap</a>
+    <a class="button" href={RELEASE}>Download {VERSION}</a>
+    <a class="text-link mono" href={GITHUB}>Star it on GitHub</a>
   </div>
 </section>

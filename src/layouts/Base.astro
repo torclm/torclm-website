@@ -15,8 +15,7 @@ const og = new URL("/og.png", Astro.site).href;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={url} />
-    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121212" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -33,8 +32,14 @@ const og = new URL("/og.png", Astro.site).href;
       (function () {
         var saved = null;
         try { saved = localStorage.getItem("torclm-theme"); } catch (e) {}
-        var theme = saved || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
-        document.documentElement.dataset.theme = theme;
+        // Dark leads; the switch in the navigation offers light and remembers the choice.
+        document.documentElement.dataset.theme = saved === "light" ? "light" : "dark";
+        // Motion: hide the hero drawing until its draw-in starts, so it does not flash complete first.
+        // The class is dropped after 2.5 s if the script never runs: the drawing then shows as drawn.
+        if (window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+          document.documentElement.classList.add("motion-pending");
+          setTimeout(function () { document.documentElement.classList.remove("motion-pending"); }, 2500);
+        }
       })();
     </script>
     <script is:inline defer src="https://cloud.umami.is/script.js" data-website-id="ee3ee4ff-db16-462c-b2e2-e9867db855bb"></script>
@@ -53,6 +58,7 @@ const og = new URL("/og.png", Astro.site).href;
       const syncMeta = () => document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => (m.content = root.dataset.theme === "dark" ? "#121212" : "#f4f4f1"));
       button?.addEventListener("click", syncMeta);
       sync();
+      syncMeta();
     </script>
   </body>
 </html>
