@@ -1,0 +1,47 @@
+---
+// A shell command, coloured at build time, with a copy button. Lines that start with "$ " are commands:
+// the copy drops the prompt and keeps continuation lines as they are.
+interface Props { code: string; copy?: boolean; label?: string }
+const { code, copy = true, label = "the command" } = Astro.props;
+
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const span = (c: string, s: string) => `<span class="t-${c}">${esc(s)}</span>`;
+// Prompt and command name, quoted strings (may span lines), <placeholders>, flags after a space, a trailing backslash.
+const re = /(^\$ )(\S+)|('[^']*')|("[^"]*")|(<[^>\n]+>)|((?<=\s)--?[A-Za-z][\w.-]*)|(\\$)/gm;
+function colour(src: string) {
+  let out = "", at = 0;
+  for (const m of src.matchAll(re)) {
+    out += esc(src.slice(at, m.index));
+    if (m[1]) out += span("p", m[1]) + span("c", m[2]);
+    else if (m[3] || m[4]) out += span("s", m[0]);
+    else if (m[5]) out += span("v", m[0]);
+    else if (m[6]) out += span("f", m[0]);
+    else out += span("p", m[0]);
+    at = m.index! + m[0].length;
+  }
+  return out + esc(src.slice(at));
+}
+const text = code.split("\n").map((l) => (l.startsWith("$ ") ? l.slice(2) : l)).join("\n");
+---
+<div class="cmd">
+  <pre class="cmd-code mono" tabindex="0" aria-label={`Command: ${label}`}><code set:html={colour(code)} /></pre>
+  {copy && <button type="button" class="cmd-copy mono" data-copy={text} aria-label={`Copy: ${label}`}><span aria-live="polite">Copy</span></button>}
+</div>
+
+<script>
+  document.addEventListener("click", async (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>("[data-copy]");
+    if (!b) return;
+    const label = b.querySelector("span")!;
+    try {
+      await navigator.clipboard.writeText(b.dataset.copy!);
+      label.textContent = "Copied";
+    } catch {
+      // No clipboard access: select the command so the reader can copy it by hand.
+      const sel = getSelection();
+      sel?.selectAllChildren(b.parentElement!.querySelector("code")!);
+      label.textContent = "Selected";
+    }
+    setTimeout(() => (label.textContent = "Copy"), 1600);
+  });
+</script>

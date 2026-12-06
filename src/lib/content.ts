@@ -1,19 +1,68 @@
-// Every fact on the page, in one place. Sources: the engine's README and docs/roadmap.md (github.com/torclm/torclm).
+// Every fact on the page, in one place. Sources: the engine's README, CHANGELOG, release notes and docs/roadmap.md
+// (github.com/torclm/torclm). Speed figures are the README's; keep them in step with it.
+export const VERSION = "0.1.0";
 export const GITHUB = "https://github.com/torclm/torclm";
+export const RELEASE = `https://github.com/torclm/torclm/releases/tag/v${VERSION}`;
+export const SERVING = "https://github.com/torclm/torclm/blob/main/docs/serving.md";
+export const QWEN3 = "https://github.com/torclm/torclm/blob/main/docs/qwen3.md";
+export const IMAGE = "ghcr.io/torclm/torclm";
 export const ROADMAP = "https://github.com/torclm/torclm/blob/main/docs/roadmap.md";
 export const DESIGN = "https://github.com/torclm/torclm/blob/main/docs/design.md";
 export const TAGLINE = "Tokens On Rust and CUDA, for language models";
 export const BOOK = "TorcLM: Building an LLM Inference Engine in Rust for the DGX Spark";
 export const WHAT =
-  "TorcLM is an open-source LLM inference engine in Rust and CUDA, written for the NVIDIA DGX Spark: kernels for its GB10 chip, the whole model in its 128 GB of unified memory, and the APIs your coding agents speak.";
+  "TorcLM is an open-source inference engine in Rust and CUDA, written for the NVIDIA DGX Spark. Version 0.1 serves Qwen3 through the OpenAI API, with batching and a prefix cache, so a coding agent like OpenCode works against it from start to finish.";
 
-export type State = "done" | "verified" | "next" | "planned";
+export const STEPS = [
+  { title: "Pull the image", cmd: `$ docker pull ${IMAGE}:${VERSION}`, note: "The release's binary and nothing else, with signed provenance and an SBOM." },
+  { title: "Fetch the model", cmd: "$ hf download Qwen/Qwen3-8B", note: "With the Hugging Face CLI, into your Hugging Face cache, once. The container reads it from there, read-only." },
+  {
+    title: "Serve it",
+    cmd: `$ docker run --rm --gpus all \\
+    -e HF_HUB_CACHE=/hf/hub \\
+    -v "$HOME/.cache/huggingface/hub:/hf/hub:ro" \\
+    -p 127.0.0.1:8000:8000 \\
+    ${IMAGE}:${VERSION} \\
+    serve --model Qwen/Qwen3-8B --offline --host 0.0.0.0`,
+    note: "The port stays on this machine, so no key is needed. docker stop ends the server cleanly.",
+  },
+  { title: "Point your agent at it", cmd: "http://127.0.0.1:8000/v1", note: "In OpenCode or any OpenAI client: this base URL and the model Qwen/Qwen3-8B. Serving other machines? Add a key first: see the docs." },
+];
+
+export const SERVES: { k: string; v: string; code?: string }[] = [
+  { k: "API", v: "OpenAI Chat Completions, streamed or not. Tool calls and reasoning come back in their own fields." },
+  { k: "SERVING", v: "Up to 8 requests at once, with continuous batching, chunked prefill and a paged KV cache." },
+  { k: "PREFIX CACHE", v: "On by default: an agent's long prompt is read once, not at every turn." },
+  { k: "CONTEXT", v: "40,960 tokens; up to 131,072 with YaRN, on request." },
+  { k: "SAMPLING", v: "Temperature, top-k, top-p, presence and frequency penalties, and a seed. With --reproducible, the same reply bit for bit.", code: "--reproducible" },
+  { k: "NOT YET", v: "The Responses and Anthropic Messages APIs (M6). Grammars (M6). 4-bit weights and CUDA graphs (M4)." },
+];
+
+export const MODELS_NOW = [
+  { name: "Qwen3-8B", state: "Checked against transformers", note: "The reference model: tuned and measured; about 36 GB at the server's defaults." },
+  { name: "Qwen3-4B", state: "Checked against transformers", note: "Under its own, looser tolerances." },
+  { name: "Qwen3 0.6B, 1.7B, 4B-Instruct-2507, 14B, 32B", state: "Runs", note: "They load, answer and call tools; not compared with a reference yet." },
+];
+export const MODELS_NEXT = [
+  { name: "Qwen3.8-27B", state: "Planned · M5", note: "Gated DeltaNet layers and FP8 GEMMs." },
+  { name: "Qwen4-35B-A3B", state: "Planned", note: "Mixture of experts." },
+  { name: "Inkling 2 Mini", state: "Planned · M7", note: "Mixture of experts in NVFP4, with its drafter head." },
+];
+
+export const FIGURES = [
+  { v: "14.2", unit: "tokens/s", what: "One request, short prompt." },
+  { v: "102", unit: "tokens/s", what: "Eight requests at once, at 1K context, in total." },
+  { v: "1.55", unit: "s", what: "To the first token of a 4,000-token prompt." },
+];
+export const FIGURES_NOTE = "DGX Spark, Qwen3-8B in BF16, 0.1.0's release checks, the server's defaults, median of 5 runs. Decode measured on the engine core.";
+
+export type State = "done" | "released" | "next" | "planned";
 export const MILESTONES: { id: string; name: string; state: State }[] = [
   { id: "M0", name: "Toolchain spike", state: "done" },
   { id: "M1", name: "Public repository and foundations", state: "done" },
-  { id: "M2", name: "Qwen3-8B, correct", state: "verified" },
-  { id: "M3", name: "Serving: first release, 0.1", state: "next" },
-  { id: "M4", name: "Qwen3-8B, fast", state: "planned" },
+  { id: "M2", name: "Qwen3-8B, correct", state: "done" },
+  { id: "M3", name: "Serving: the first release", state: "released" },
+  { id: "M4", name: "Qwen3-8B, fast", state: "next" },
   { id: "M5", name: "Qwen3.8-27B", state: "planned" },
   { id: "M6", name: "Drafters and the agent APIs", state: "planned" },
   { id: "M7", name: "Inkling 2 Mini", state: "planned" },
@@ -21,20 +70,110 @@ export const MILESTONES: { id: string; name: string; state: State }[] = [
 ];
 export const STATE_LABEL: Record<State, string> = {
   done: "Done",
-  verified: "Built and verified, in review",
+  released: `Released: ${VERSION}`,
   next: "Next",
   planned: "Planned",
 };
 
-export const WILL_BE = [
-  { title: "Kernels written for sm_121a", text: "The GB10's own architecture, compiled ahead of time; no datacenter kernels bent to fit." },
-  { title: "Measured against the bandwidth", text: "Every number is set against the Spark's own streaming ceiling, the limit that sets its pace." },
-  { title: "The whole model in unified memory", text: "Up to the 128 GB of the box, with drafting on by default. No offloading to the CPU or disk." },
-  { title: "The APIs your agents speak", text: "Planned: OpenAI Chat Completions and Responses, Anthropic Messages, tool calls, structured output." },
+export const BUILT = [
+  { title: "AI agents write the code.", text: "One engineer directs, reviews every piece and decides at a human pace." },
+  { title: "No black box.", text: "Every subsystem has a short design note, and every milestone a walkthrough a person can follow." },
 ];
 
-export const BUILT = [
-  { title: "AI agents write the code.", text: "One engineer directs, reviews every piece, and decides at a human pace." },
-  { title: "Every part is explained.", text: "A short design note for each subsystem; a walkthrough a person can follow at the end of each milestone." },
-  { title: "Read, credited, never copied.", text: "Other engines are studied and credited by commit in the repository; no code is copied." },
+// The docs page (/docs/): `torclm serve`'s options and a few verified commands. Source: docs/serving.md, the README's
+// "Install" and "Run", docs/qwen3.md and the CHANGELOG, at 0.1.0. Text between backticks renders as code.
+export const IMAGE_TAGS = [
+  { tags: [VERSION, "0.1", "latest"], what: "On a distroless base, no shell." },
+  { tags: [`${VERSION}-ubuntu24.04`, "0.1-ubuntu24.04", "latest-ubuntu24.04"], what: "On Ubuntu 24.04, with a shell. The same binary." },
+];
+
+export const OPTIONS: { name: string; def: string; what: string }[] = [
+  { name: "`<model>` or `--model`", def: "required", what: "A folder, or a Hugging Face hub id such as `Qwen/Qwen3-8B`, looked up in the Hugging Face cache first and downloaded into it if missing." },
+  { name: "`--revision`, `--offline`", def: "`main`, off", what: "For a hub id: the branch, tag or commit; `--offline` uses the cache only." },
+  { name: "`--host`, `--port`", def: "`127.0.0.1`, `8000`", what: "Where to listen. TorcLM stays on loopback unless told otherwise." },
+  { name: "`--allowed-host`", def: "none", what: "A host name clients reach the server by (repeatable). Every request's `Host` header is checked, against DNS rebinding." },
+  { name: "`--served-model-name`", def: "the id or the folder's name", what: "The model's name in the API." },
+  { name: "`--api-key`", def: "none", what: "The key every `/v1/` route then requires. `TORCLM_API_KEY` does the same and does not show in the process list." },
+  { name: "`--max-model-len`", def: "the model's positions (40,960 for Qwen3)", what: "Tokens one request holds, prompt and reply. `128k` is 128,000 and `128K` is 131,072. Past 40,960 it needs YaRN." },
+  { name: "`--kv-cache-memory-bytes`", def: "`18Gi`", what: "Bytes of the KV pool. It must hold at least one request of `--max-model-len`. Wins over `--gpu-memory-utilization`." },
+  { name: "`--gpu-memory-utilization`", def: "not set", what: "A fraction in (0, 1] of the machine's memory for weights, pool and workspace; the pool gets what is left." },
+  { name: "`--hf-overrides`", def: "none", what: "A JSON object changing the model's configuration. Only YaRN is implemented; any other key is refused, naming it." },
+  { name: "`--override-generation-config`", def: "none", what: "A JSON object: `max_new_tokens` (the output cap), and `temperature`, `top_p`, `top_k`, `presence_penalty`, `frequency_penalty` as defaults. A request's own values still win." },
+  { name: "`--max-num-seqs`", def: "`8`", what: "Requests running at once. More wait; they are not refused." },
+  { name: "`--max-num-batched-tokens`", def: "`2048`", what: "Rows one step computes at most." },
+  { name: "`--long-prefill-token-threshold`", def: "`512`", what: "Rows of a prompt chunk while another request runs. A prompt alone is not cut." },
+  { name: "`--reproducible`", def: "off", what: "The same reply, bit for bit, whatever runs beside it. Costs 18 to 21 % of one request's decode speed." },
+  { name: "`--enable-prefix-caching`, `--no-enable-prefix-caching`", def: "on", what: "The prefix cache: a conversation's earlier prompt is read once, not at every turn." },
+  { name: "`--log-level`", def: "`info`", what: "One line per request on standard error; never a prompt, a reply or a key." },
+];
+export const OPTIONS_NOTE =
+  "The names are vLLM's where the meaning is the same, so a command written for `vllm serve` reads the same way. A few vLLM options are accepted with no effect, so a pasted command still starts, and one start-up line says so: `--enable-auto-tool-choice`, `--tool-call-parser hermes`, `--reasoning-parser qwen3`, `--trust-remote-code`, and, at the value TorcLM already uses and no other, `--dtype auto|bfloat16`, `--tensor-parallel-size 1`, `--kv-cache-dtype auto`, `--block-size 16`, `--enable-chunked-prefill`, `--enforce-eager`. Any other option is refused.";
+
+export const EXAMPLES: { id: string; title: string; text: string; cmd: string; after?: string }[] = [
+  {
+    id: "local",
+    title: "On this machine",
+    text: "The shortest start: the server listens on `127.0.0.1:8000`, so only this machine reaches it. A model missing from the Hugging Face cache is downloaded into it once.",
+    cmd: `$ torclm serve --model Qwen/Qwen3-8B`,
+    after: "No key is needed while the server stays on this machine. Clients that ask for one can send any value; with no key set, the server checks none.",
+  },
+  {
+    id: "lan",
+    title: "On a trusted local network, with a key",
+    text: "As soon as other machines can reach the server, give it a key: with none, anyone on the network can use the model, and the server warns at start. Keep it to a network you trust: the server has no per-connection timeouts, so beyond one, put it behind a reverse proxy with timeouts and TLS.",
+    cmd: `$ [ -s ~/.torclm-key ] ||
+    (umask 077; openssl rand -hex 32 > ~/.torclm-key)
+$ export TORCLM_API_KEY="$(cat ~/.torclm-key)"
+$ torclm serve --model Qwen/Qwen3-8B --host 0.0.0.0 --port 8000`,
+    after: "The first line makes a key once, in `~/.torclm-key`, readable by you only, and keeps it on later runs; `cat ~/.torclm-key` shows it. Clients send `Authorization: Bearer <key>`. Clients that reach the server by a name rather than an IP address need `--allowed-host <name>`.",
+  },
+  {
+    id: "docker",
+    title: "With Docker",
+    text: "The container does not download models: it reads them from your Hugging Face cache, mounted read-only (the whole `hub` folder, since a snapshot's files are links into its `blobs/`). So fetch the model on the host first, with `hf download` from the Hugging Face CLI. If your cache is not in `~/.cache/huggingface/hub` (you set `HF_HOME` or `HF_HUB_CACHE`), mount that folder instead. With `--offline`, a model missing from the cache stops the server with an error that says to run `hf download`.",
+    cmd: `$ hf download Qwen/Qwen3-8B
+$ docker run --rm --gpus all \\
+    -e HF_HUB_CACHE=/hf/hub \\
+    -v "$HOME/.cache/huggingface/hub:/hf/hub:ro" \\
+    -p 127.0.0.1:8000:8000 \\
+    ${IMAGE}:${VERSION} \\
+    serve --model Qwen/Qwen3-8B --offline --host 0.0.0.0`,
+    after: "`--host 0.0.0.0` is needed inside the container; the `-p` mapping decides who reaches it. Here it stays on this machine. To serve a trusted local network, write `-p 8000:8000` and give it a key: run the two key lines of the trusted-network example first, and add `-e TORCLM_API_KEY` to `docker run`. `docker stop` ends the server cleanly, and `docker logs` shows its lines.",
+  },
+  {
+    id: "agent",
+    title: "A context sized for a coding agent",
+    text: "This changes nothing: 40,960 tokens is Qwen3's own context and the server's default, written out so the command says it. A prompt that does not fit is refused with OpenAI's `context_length_exceeded`, which OpenCode answers by compacting the conversation and trying again. The prefix cache, on by default, keeps the agent's long system prompt and tool definitions from one call to the next.",
+    cmd: `$ torclm serve --model Qwen/Qwen3-8B --max-model-len 40960`,
+  },
+  {
+    id: "yarn",
+    title: "Long contexts, up to 131,072 tokens, with YaRN",
+    text: "YaRN changes every position, short prompts included, so it is off unless asked for. vLLM's Qwen3 recipe works unchanged (the JSON is laid out over lines; the shell takes it as it is):",
+    cmd: `$ torclm serve Qwen/Qwen3-8B --max-model-len 131072 \\
+    --hf-overrides '{
+      "rope_parameters": {
+        "rope_type": "yarn",
+        "factor": 4.0,
+        "original_max_position_embeddings": 32768
+      },
+      "max_position_embeddings": 131072
+    }'`,
+    after: "Fit the factor to the length you need: 2.0 serves 65,536 tokens, with `--max-model-len 65536` and `max_position_embeddings` set to 65536 or left out. One request of 131,072 tokens fills the default 18 GiB pool, so a second one waits. A long prompt the cache has not seen is slow until M4 (about 45 s at 32,000 tokens, 9 minutes at 120,000); the next turn, from the cache, takes seconds.",
+  },
+  {
+    id: "pool",
+    title: "A smaller KV pool",
+    text: "The pool is a fixed 18 GiB by default, so most of the Spark's shared memory stays with the system. For Qwen3-8B at 40,960 tokens, 6 GiB still holds one full request: 43,680 tokens, and about 23 GB in all instead of about 36 GB.",
+    cmd: `$ torclm serve --model Qwen/Qwen3-8B --kv-cache-memory-bytes 6Gi`,
+    after: "The pool must hold one request of `--max-model-len`, or the start is refused with both numbers. Before loading anything, the server checks that weights, pool and workspace fit, and names every figure if they do not.",
+  },
+  {
+    id: "cap",
+    title: "A cap on every reply",
+    text: "The most tokens any reply gets, and the limit of a request that sets none. A request asking for more is clamped, not refused, and a reply that reaches the limit ends with `finish_reason: \"length\"`.",
+    cmd: `$ torclm serve --model Qwen/Qwen3-8B \\
+    --override-generation-config '{"max_new_tokens": 4096}'`,
+    after: "Start-up prints `output cap: 4096 tokens per reply`. The same option sets default sampling values, for example `'{\"max_new_tokens\": 4096, \"temperature\": 0.7}'`.",
+  },
 ];

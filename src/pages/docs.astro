@@ -1,0 +1,142 @@
+---
+import Base from "../layouts/Base.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import Cmd from "../components/Cmd.astro";
+import { EXAMPLES, IMAGE, IMAGE_TAGS, OPTIONS, OPTIONS_NOTE, QWEN3, RELEASE, SERVING, VERSION } from "../lib/content";
+
+// Text between backticks becomes code.
+const parts = (t: string) => t.split("`").map((p, i) => ({ code: i % 2 === 1, p }));
+const archive = `torclm-${VERSION}-aarch64-linux-sm_121a`;
+---
+<Base
+  title="Run TorcLM · options and examples"
+  description={`How to run TorcLM ${VERSION} on a DGX Spark: the container image, the archive, every torclm serve option and a few commands to start from.`}
+  path="/docs/"
+>
+  <Nav />
+  <main class="sheet">
+    <header class="band docs-head" style="border-top: 0;">
+      <p class="eyebrow mono">Docs · {VERSION}</p>
+      <h1>Run TorcLM.</h1>
+      <p class="lede">The image or the archive, every option of <code class="mono">torclm serve</code>, and a few commands to start from. The reference is the engine's <a class="text-link" href={SERVING}>docs/serving.md</a>.</p>
+      <nav class="docs-toc mono" aria-label="On this page">
+        <a href="#install">Install</a><a href="#run">Run</a><a href="#examples">Examples</a><a href="#options">Options</a>
+      </nav>
+    </header>
+
+    <section id="install" class="band split" aria-labelledby="install-title">
+      <div class="split-text">
+        <h2 id="install-title">Install.</h2>
+        <p class="muted">For a DGX Spark or another GB10 machine: aarch64 Linux, compute capability 12.1, and an NVIDIA driver 580 or newer. DGX OS ships the driver, and the NVIDIA Container Toolkit the image needs.</p>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <span class="note-num step-num">1</span>
+          <div class="step-body">
+            <p class="step-title">The container image</p>
+            <Cmd code={`$ docker pull ${IMAGE}:${VERSION}`} />
+            <dl class="spec docs-tags">
+              {IMAGE_TAGS.map((t) => <div class="spec-row"><dt>{t.tags.map((g, i) => <Fragment>{i > 0 && ", "}<code class="mono">{g}</code></Fragment>)}</dt><dd>{t.what}</dd></div>)}
+            </dl>
+            <p class="muted step-note">An exact tag is never overwritten; to pin one build, use its digest. Each image carries a signed build provenance and a signed SBOM:</p>
+            <Cmd code={`$ gh attestation verify oci://${IMAGE}:${VERSION} -R torclm/torclm \\
+    --signer-workflow torclm/torclm/.github/workflows/image.yml`} />
+          </div>
+        </li>
+        <li class="step">
+          <span class="note-num step-num">2</span>
+          <div class="step-body">
+            <p class="step-title">Or the release archive</p>
+            <p class="muted step-note"><a class="text-link" href={RELEASE}>Download</a> <code class="mono">{archive}.tar.gz</code> and <code class="mono">SHA256SUMS</code>, then:</p>
+            <Cmd code={`$ sha256sum -c SHA256SUMS
+$ tar xzf ${archive}.tar.gz
+$ ./${archive}/torclm check`} />
+            <p class="muted step-note">The binary has its kernels compiled in for <code class="mono">sm_121a</code>, links only the system C libraries (glibc 2.34 or newer) and loads the NVIDIA driver at run time. <code class="mono">torclm check</code> says whether the machine qualifies.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="run" class="band split" aria-labelledby="run-title">
+      <div class="split-text">
+        <h2 id="run-title">Run.</h2>
+        <p class="muted">Serve Qwen3-8B, then ask it something. Models come from the Hugging Face cache, <code class="mono">~/.cache/huggingface/hub</code>, shared with <code class="mono">hf download</code>. Other sizes, and how far each is checked, are in <a class="text-link" href={QWEN3}>docs/qwen3.md</a>.</p>
+        <p class="muted">The commands on this page write <code class="mono">torclm</code> for the binary. With Docker, the arguments after the image name are the same.</p>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <span class="note-num step-num">1</span>
+          <div class="step-body">
+            <p class="step-title">Start the server</p>
+            <Cmd code={`$ torclm serve --model Qwen/Qwen3-8B`} label="Start the server" />
+            <p class="muted step-note">It listens on <code class="mono">127.0.0.1:8000</code>, this machine only, so no key is needed yet; to serve other machines, <a class="text-link" href="#lan">add one</a>. Or with Docker, <a class="text-link" href="#docker">below</a>.</p>
+          </div>
+        </li>
+        <li class="step">
+          <span class="note-num step-num">2</span>
+          <div class="step-body">
+            <p class="step-title">Ask it something</p>
+            <Cmd code={`$ curl -sN http://127.0.0.1:8000/v1/chat/completions \\
+    -H 'Content-Type: application/json' \\
+    -d '{
+      "messages": [
+        {"role": "user", "content": "What is the capital of France?"}
+      ],
+      "stream": true
+    }'`} />
+          </div>
+        </li>
+        <li class="step">
+          <span class="note-num step-num">3</span>
+          <div class="step-body">
+            <p class="step-title">Connect a client</p>
+            <Cmd copy={false} code={`base URL  http://127.0.0.1:8000/v1
+model     Qwen/Qwen3-8B`} />
+            <p class="muted step-note">OpenCode, or any OpenAI-compatible client; with a key, add <code class="mono">Authorization: Bearer &lt;key&gt;</code> or set it as the client's API key. To talk to a model in the terminal instead: <code class="mono">torclm chat --model Qwen/Qwen3-8B</code>.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="examples" class="band" aria-labelledby="examples-title">
+      <div class="band-head">
+        <h2 id="examples-title">Examples.</h2>
+        <p class="muted">Commands to start from, each with what it changes. Everything not named stays at its default.</p>
+      </div>
+      <div class="examples">
+        {EXAMPLES.map((e) => (
+          <article id={e.id} class="example" aria-labelledby={`${e.id}-title`}>
+            <h3 id={`${e.id}-title`} class="example-title"><a href={`#${e.id}`}>{e.title}</a></h3>
+            <p class="muted">{parts(e.text).map((x) => (x.code ? <code class="mono">{x.p}</code> : x.p))}</p>
+            <Cmd code={e.cmd} label={e.title} />
+            {e.after && <p class="muted example-after">{parts(e.after).map((x) => (x.code ? <code class="mono">{x.p}</code> : x.p))}</p>}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section id="options" class="band" aria-labelledby="options-title">
+      <div class="docs-stack">
+        <h2 id="options-title">Every option of <span class="mono">torclm serve</span>.</h2>
+        <p class="muted">{parts(OPTIONS_NOTE).map((x) => (x.code ? <code class="mono">{x.p}</code> : x.p))}</p>
+      </div>
+      <div class="table-wrap">
+        <table class="models options">
+          <thead><tr><th scope="col">OPTION</th><th scope="col">DEFAULT</th><th scope="col">WHAT IT DOES</th></tr></thead>
+          <tbody>
+            {OPTIONS.map((o) => (
+              <tr>
+                <th scope="row">{parts(o.name).map((x) => (x.code ? <code class="mono">{x.p}</code> : x.p))}</th>
+                <td>{parts(o.def).map((x) => (x.code ? <code class="mono">{x.p}</code> : x.p))}</td>
+                <td class="muted">{parts(o.what).map((x) => (x.code ? <code class="mono">{x.p}</code> : x.p))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="figures-note mono">The reference, with how a request travels through the server: <a class="text-link" href={SERVING}>docs/serving.md</a>.</p>
+    </section>
+  </main>
+  <Footer />
+</Base>
