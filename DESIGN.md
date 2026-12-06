@@ -261,14 +261,16 @@ An ordered list of cells under a 2 px text-colored head rule, separated by hairl
 
 ### Steps, Spec Sheet, Models Table, Figures
 Reference material, no cards, each under a 2 px text-colored head rule with hairline rules between rows.
-- **Steps:** a numbered list; each row holds a 26 px balloon number, a title (600), the command in mono (14 px, wraps) and a muted note.
+- **Steps:** a numbered list; each row holds a 26 px balloon number, a title (600), the command in mono (14 px, kept on its lines and scrolling sideways when too long, so a shell continuation reads as typed) and a muted note.
 - **Spec sheet:** a definition list laid out like the title block: field names in the field-label style (a 180 px column), values in body text.
 - **Models table:** model, state (mono 13 px) and notes, grouped under row-group headers in the field-label style ("IN 0.1.0", "COMING NEXT"). Under 640 px each row stacks.
 - **Figures:** a value in the figure style (44 px, 700, tabular) with its unit at 18 px, a muted line under it, and one mono caption for the conditions of all of them.
+- **Options table:** the models table's style for `torclm serve`'s options on the docs page: option, default, what it does; code in mono. Under 640 px each row stacks.
+- **Examples:** on the docs page, a two-column grid of commands under the head rule (one column under 1100 px): a 20 px title that links to itself, a muted paragraph, the command, and a muted note.
 - **Statement rows:** full-width rows split by hairline rules (title on the left, text on the right).
 
 ### Navigation
-A single bar under a hairline rule: the mark (28 px) and wordmark on the left, mono 14 px section links pushed right (underline on hover, 10 px vertical padding for the touch target), then a 44 px square theme switch (1 px rule border, line-colored on hover, sun or moon stroke icon) and a GitHub link (44 px tall). Under 1100 px the section links drop to their own scrollable row.
+A single bar under a hairline rule: the mark (28 px) and wordmark on the left, mono 14 px links pushed right (the home page's sections, then the docs page) (underline on hover, 10 px vertical padding for the touch target), then a 44 px square theme switch (1 px rule border, line-colored on hover, sun or moon stroke icon) and a GitHub link (44 px tall). Under 1100 px the section links drop to their own scrollable row.
 
 ### Isometric Drawing
 The hero drawing: a 3 by 3 tile grid on a base plate, one tile (the next token) lifted in molten over its dashed socket, a dimension line carrying a true value in mono, and three callouts. It is drawn in px on a 720 by 500 sheet (70 px to the isometric unit) from `src/lib/iso.ts`. Callouts are SVG text in mono 13 px: a leader at 60 degrees, a 26 px horizontal shoulder, then a two-line label; they name the part and what it does, never a slogan. Faces fill with the ground color and stroke with the line color (1.4 px on dark; 1.6 px on light, where the hatching is also denser), so the drawing reads as line work in both themes. Hatching, leaders and dimensions are 1 px.

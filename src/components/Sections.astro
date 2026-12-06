@@ -7,16 +7,17 @@ import {
 ---
 <section id="run" class="band sheet split" aria-labelledby="run-title">
   <div class="split-text">
-    <h2 id="run-title">From the archive to your agent in four steps.</h2>
-    <p class="muted">No installer yet: one archive for the Spark, checked by its hash. It needs a GB10 chip, aarch64 Linux and a CUDA 13 driver (R580 or later).</p>
+    <h2 id="run-title">From a pull to your agent in four steps.</h2>
+    <p class="muted">One container image for the Spark, or one archive. Either needs a GB10 chip, aarch64 Linux and an NVIDIA driver 580 or newer; the image also needs the NVIDIA Container Toolkit. DGX OS ships both.</p>
     <p class="muted">The server speaks the OpenAI API on your machine, so any of its clients works: OpenCode, or your own scripts.</p>
+    <p class="muted">Rather a plain binary? <a class="text-link" href={RELEASE}>Download the archive</a>, check it with <code class="mono">sha256sum -c SHA256SUMS</code> and run <code class="mono">./torclm serve</code>. <a class="text-link" href="/docs/">Every option, with examples</a></p>
   </div>
   <ol class="steps">
     {STEPS.map((s, i) => (
       <li class="step">
         <span class="note-num step-num">{i + 1}</span>
         <div class="step-body">
-          <p class="step-title">{i === 0 ? <a href={RELEASE}>{s.title}</a> : s.title}</p>
+          <p class="step-title">{s.title}</p>
           <pre class="step-cmd mono">{s.cmd}</pre>
           {s.note && <p class="muted step-note">{s.note}</p>}
         </div>
@@ -94,7 +95,7 @@ import {
 </section>
 
 <section id="built" class="band sheet" aria-labelledby="built-title">
-  <h2 id="built-title">Built by AIs, designed for humans.</h2>
+  <h2 id="built-title">How it is built.</h2>
   <div class="built-rows">
     {BUILT.map((b) => <div class="built-row"><p class="built-title">{b.title}</p><p class="muted">{b.text}</p></div>)}
     <div class="built-row"><p class="built-title">And a book.</p><p class="muted"><em>{BOOK}</em>, written alongside the engine.</p></div>
