@@ -18,14 +18,16 @@ export const STEPS = [
   { title: "Fetch the model", cmd: "$ hf download Qwen/Qwen3-8B", note: "With the Hugging Face CLI, into your Hugging Face cache, once. The container reads it from there, read-only." },
   {
     title: "Serve it",
-    cmd: `$ export TORCLM_API_KEY="$(openssl rand -hex 32)"
+    cmd: `$ [ -f ~/.torclm-key ] ||
+    (umask 077; openssl rand -hex 32 > ~/.torclm-key)
+$ export TORCLM_API_KEY="$(cat ~/.torclm-key)"
 $ docker run --rm --gpus all \\
     -e TORCLM_API_KEY -e HF_HUB_CACHE=/hf/hub \\
     -v "$HOME/.cache/huggingface/hub:/hf/hub:ro" \\
     -p 127.0.0.1:8000:8000 \\
     ${IMAGE}:${VERSION} \\
     serve --model Qwen/Qwen3-8B --offline --host 0.0.0.0`,
-    note: "The first line makes a random key; clients need it, so keep it. The port stays on this machine, and docker stop ends the server cleanly.",
+    note: "The first line makes a key once, in ~/.torclm-key, readable by you only; cat ~/.torclm-key shows it for your clients. The port stays on this machine, and docker stop ends the server cleanly.",
   },
   { title: "Point your agent at it", cmd: "http://127.0.0.1:8000/v1", note: "In OpenCode or any OpenAI client: this base URL, the key, and the model Qwen/Qwen3-8B." },
 ];
@@ -122,16 +124,20 @@ export const EXAMPLES: { id: string; title: string; text: string; cmd: string; a
     id: "lan",
     title: "On a trusted local network, with a key",
     text: "Listen on every address and require a key. Keep it to a network you trust: the server has no per-connection timeouts, so beyond one, put it behind a reverse proxy with timeouts and TLS.",
-    cmd: `$ export TORCLM_API_KEY="$(openssl rand -hex 32)"
+    cmd: `$ [ -f ~/.torclm-key ] ||
+    (umask 077; openssl rand -hex 32 > ~/.torclm-key)
+$ export TORCLM_API_KEY="$(cat ~/.torclm-key)"
 $ torclm serve --model Qwen/Qwen3-8B --host 0.0.0.0 --port 8000`,
-    after: "Clients send `Authorization: Bearer <key>`. Clients that reach the server by a name rather than an IP address need `--allowed-host <name>`.",
+    after: "The first line makes a key once, in `~/.torclm-key`, readable by you only, and keeps it on later runs; `cat ~/.torclm-key` shows it. Clients send `Authorization: Bearer <key>`. Clients that reach the server by a name rather than an IP address need `--allowed-host <name>`.",
   },
   {
     id: "docker",
     title: "With Docker",
     text: "The container does not download models: it reads them from your Hugging Face cache, mounted read-only (the whole `hub` folder, since a snapshot's files are links into its `blobs/`). So fetch the model on the host first, with `hf download` from the Hugging Face CLI. If your cache is not in `~/.cache/huggingface/hub` (you set `HF_HOME` or `HF_HUB_CACHE`), mount that folder instead. With `--offline`, a model missing from the cache stops the server with an error that says to run `hf download`.",
     cmd: `$ hf download Qwen/Qwen3-8B
-$ export TORCLM_API_KEY="$(openssl rand -hex 32)"
+$ [ -f ~/.torclm-key ] ||
+    (umask 077; openssl rand -hex 32 > ~/.torclm-key)
+$ export TORCLM_API_KEY="$(cat ~/.torclm-key)"
 $ docker run --rm --gpus all \\
     -e TORCLM_API_KEY -e HF_HUB_CACHE=/hf/hub \\
     -v "$HOME/.cache/huggingface/hub:/hf/hub:ro" \\

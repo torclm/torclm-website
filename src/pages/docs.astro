@@ -69,9 +69,11 @@ $ ./${archive}/torclm check`} />
           <span class="note-num step-num">1</span>
           <div class="step-body">
             <p class="step-title">Start the server</p>
-            <Cmd code={`$ export TORCLM_API_KEY="$(openssl rand -hex 32)"
+            <Cmd code={`$ [ -f ~/.torclm-key ] ||
+    (umask 077; openssl rand -hex 32 > ~/.torclm-key)
+$ export TORCLM_API_KEY="$(cat ~/.torclm-key)"
 $ torclm serve --model Qwen/Qwen3-8B --port 8000`} />
-            <p class="muted step-note">Or with Docker, <a class="text-link" href="#docker">below</a>.</p>
+            <p class="muted step-note">The first line makes a key once, in <code class="mono">~/.torclm-key</code>, readable by you only; <code class="mono">cat ~/.torclm-key</code> shows it for your clients. Or with Docker, <a class="text-link" href="#docker">below</a>.</p>
           </div>
         </li>
         <li class="step">
