@@ -1,6 +1,7 @@
 ---
 import SpeedScale from "./SpeedScale.astro";
 import TileMark from "./TileMark.astro";
+import Cmd from "./Cmd.astro";
 import {
   BOOK, BUILT, FIGURES, FIGURES_NOTE, GITHUB, MILESTONES, MODELS_NEXT, MODELS_NOW, RELEASE, ROADMAP, SERVES, STATE_LABEL, STEPS, VERSION,
 } from "../lib/content";
@@ -18,7 +19,7 @@ import {
         <span class="note-num step-num">{i + 1}</span>
         <div class="step-body">
           <p class="step-title">{s.title}</p>
-          <pre class="step-cmd mono">{s.cmd}</pre>
+          <Cmd code={s.cmd} />
           {s.note && <p class="muted step-note">{s.note}</p>}
         </div>
       </li>

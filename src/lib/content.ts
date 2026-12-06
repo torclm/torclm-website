@@ -149,9 +149,16 @@ $ docker run --rm --gpus all \\
   {
     id: "yarn",
     title: "Long contexts, up to 131,072 tokens, with YaRN",
-    text: "YaRN changes every position, short prompts included, so it is off unless asked for. vLLM's Qwen3 recipe works unchanged:",
+    text: "YaRN changes every position, short prompts included, so it is off unless asked for. vLLM's Qwen3 recipe works unchanged (the JSON is laid out over lines; the shell takes it as it is):",
     cmd: `$ torclm serve Qwen/Qwen3-8B --max-model-len 131072 \\
-    --hf-overrides '{"rope_parameters": {"rope_type": "yarn", "factor": 4.0, "original_max_position_embeddings": 32768}, "max_position_embeddings": 131072}'`,
+    --hf-overrides '{
+      "rope_parameters": {
+        "rope_type": "yarn",
+        "factor": 4.0,
+        "original_max_position_embeddings": 32768
+      },
+      "max_position_embeddings": 131072
+    }'`,
     after: "Fit the factor to the length you need: 2.0 serves 65,536 tokens. One request of 131,072 tokens fills the default 18 GiB pool, so a second one waits. A long prompt the cache has not seen is slow until M4 (about 45 s at 32,000 tokens, 9 minutes at 120,000); the next turn, from the cache, takes seconds.",
   },
   {

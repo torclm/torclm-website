@@ -183,6 +183,8 @@ A neutral drafting palette in two themes (cool graphite and steel by night, warm
 
 **The Molten Fills On Paper Rule.** On the light theme molten is never text: the current-state value turns ink and gains a 9 px molten square; the wordmark's "LM" turns pencil; focus turns ink. Molten text is allowed only on graphite.
 
+**The Syntax Colors Rule.** Commands get two quiet hues of their own, steel blue for flags (`syntax-flag`: #8fb8d4 on graphite, #2b5f7e on paper) and sage for strings (`syntax-string`: #a9c79a, #3f6b2f), on a panel one step off the ground (`panel`: #1a1c1f, #eaeae6). They appear only inside command blocks and the options table, never as decoration, and molten never colors code.
+
 **The Two Themes, One Drawing Rule.** No color is written into markup or SVG. Every fill and stroke reads a theme variable, so one drawing serves both themes.
 
 ## Typography
@@ -261,7 +263,8 @@ An ordered list of cells under a 2 px text-colored head rule, separated by hairl
 
 ### Steps, Spec Sheet, Models Table, Figures
 Reference material, no cards, each under a 2 px text-colored head rule with hairline rules between rows.
-- **Steps:** a numbered list; each row holds a 26 px balloon number, a title (600), the command in mono (14 px, kept on its lines and scrolling sideways when too long, so a shell continuation reads as typed) and a muted note.
+- **Steps:** a numbered list; each row holds a 26 px balloon number, a title (600), a command block and a muted note.
+- **Command block:** a square panel (`panel`, 1 px rule border) holding the command in mono 13.5 px, kept on its lines as typed (long JSON is laid out over lines so nothing scrolls on desktop; it scrolls sideways on phones), with a square Copy button top right (rule border, line-colored on hover) that copies the commands without their `$` prompts and says "Copied". Syntax colors, inside command blocks only: the prompt and continuation backslashes dim, the command name bold, flags `syntax-flag`, quoted strings `syntax-string`, `<placeholders>` italic with a dotted underline. Option names in the options table take the flag color.
 - **Spec sheet:** a definition list laid out like the title block: field names in the field-label style (a 180 px column), values in body text.
 - **Models table:** model, state (mono 13 px) and notes, grouped under row-group headers in the field-label style ("IN 0.1.0", "COMING NEXT"). Under 640 px each row stacks.
 - **Figures:** a value in the figure style (44 px, 700, tabular) with its unit at 18 px, a muted line under it, and one mono caption for the conditions of all of them.
