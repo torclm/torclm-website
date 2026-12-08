@@ -33,7 +33,7 @@ The website's purpose: make the engine understandable at a glance and make a DGX
 ## Sources
 
 - Every fact on the site comes from the engine repository, `github.com/torclm/torclm` (Apache-2.0): its README, CHANGELOG, release notes and `docs/` (roadmap, design, serving, checks). The page keeps them in `src/lib/content.ts`.
-- Speed figures are quoted with their conditions, never rounded up, and not compared with other engines before the engine's benchmark milestones (M4, M6, M8).
+- Speed figures are quoted with their conditions, never rounded up, and never compared with other engines: another engine's figures appear, if at all, as information.
 - The site does not claim what the repository does not show: no testimonials, adoption figures or comparisons with other engines.
 - Non-goals for 1.0, as the roadmap states them: other GPUs, Windows, CPU or SSD offloading, more than one node, serving many users, training.
 

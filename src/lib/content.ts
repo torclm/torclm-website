@@ -1,6 +1,7 @@
 // Every fact on the page, in one place. Sources: the engine's README, CHANGELOG, release notes and docs/roadmap.md
 // (github.com/torclm/torclm). Speed figures are the README's; keep them in step with it.
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
+const MINOR = VERSION.split(".").slice(0, 2).join(".");
 export const GITHUB = "https://github.com/torclm/torclm";
 export const RELEASE = `https://github.com/torclm/torclm/releases/tag/v${VERSION}`;
 export const SERVING = "https://github.com/torclm/torclm/blob/main/docs/serving.md";
@@ -11,7 +12,7 @@ export const DESIGN = "https://github.com/torclm/torclm/blob/main/docs/design.md
 export const TAGLINE = "Tokens On Rust and CUDA, for language models";
 export const BOOK = "TorcLM: Building an LLM Inference Engine in Rust for the DGX Spark";
 export const WHAT =
-  "TorcLM is an open-source inference engine in Rust and CUDA, written for the NVIDIA DGX Spark. Version 0.1 serves Qwen3 through the OpenAI API, with batching and a prefix cache, so a coding agent like OpenCode works against it from start to finish.";
+  "TorcLM is an open-source inference engine in Rust and CUDA, written for the NVIDIA DGX Spark. Version 0.2 serves Qwen3 through the OpenAI API, with batching and a prefix cache, so a coding agent like OpenCode works against it from start to finish.";
 
 export const STEPS = [
   { title: "Pull the image", cmd: `$ docker pull ${IMAGE}:${VERSION}`, note: "The release's binary and nothing else, with signed provenance and an SBOM." },
@@ -34,14 +35,15 @@ export const SERVES: { k: string; v: string; code?: string }[] = [
   { k: "SERVING", v: "Up to 8 requests at once, with continuous batching, chunked prefill and a paged KV cache." },
   { k: "PREFIX CACHE", v: "On by default: an agent's long prompt is read once, not at every turn." },
   { k: "CONTEXT", v: "40,960 tokens; up to 131,072 with YaRN, on request." },
+  { k: "PRECISION", v: "Prompt attention rounds its weights to BF16, held to references made with the same rounding. --exact keeps 0.1.0's FP32 attention.", code: "--exact" },
   { k: "SAMPLING", v: "Temperature, top-k, top-p, presence and frequency penalties, and a seed. With --reproducible, the same reply bit for bit.", code: "--reproducible" },
-  { k: "NOT YET", v: "The Responses and Anthropic Messages APIs (M6). Grammars (M6). 4-bit weights and CUDA graphs (M4)." },
+  { k: "NOT YET", v: "The Responses and Anthropic Messages APIs (M6). Grammars (M6). FP8 weights (0.3.0), an FP8 KV cache (0.4.0), CUDA graphs (0.5.0) and NVFP4 weights (0.6.0)." },
 ];
 
 export const MODELS_NOW = [
   { name: "Qwen3-8B", state: "Checked against transformers", note: "The reference model: tuned and measured; about 36 GB at the server's defaults." },
-  { name: "Qwen3-4B", state: "Checked against transformers", note: "Under its own, looser tolerances." },
-  { name: "Qwen3 0.6B, 1.7B, 4B-Instruct-2507, 14B, 32B", state: "Runs", note: "They load, answer and call tools; not compared with a reference yet." },
+  { name: "Qwen3-4B", state: "Checked against transformers", note: "Under its own, looser tolerances. On 0.2.0 the comparison passes under --exact; its batching check is above the current limit, as on 0.1.0, and a diagnosis is open." },
+  { name: "Qwen3 0.6B, 1.7B, 4B-Instruct-2507, 14B, 32B", state: "Runs", note: "They load, answer and call tools; not compared with a reference yet. 14B and 32B were run again on 0.2.0." },
 ];
 export const MODELS_NEXT = [
   { name: "Qwen3.8-27B", state: "Planned · M5", note: "Gated DeltaNet layers and FP8 GEMMs." },
@@ -50,19 +52,20 @@ export const MODELS_NEXT = [
 ];
 
 export const FIGURES = [
-  { v: "14.2", unit: "tokens/s", what: "One request, short prompt." },
-  { v: "102", unit: "tokens/s", what: "Eight requests at once, at 1K context, in total." },
-  { v: "1.55", unit: "s", what: "To the first token of a 4,000-token prompt." },
+  { v: "0.96", unit: "s", what: "To the first token of a 4,000-token prompt. Before M4a: 1.49 s." },
+  { v: "13.3", unit: "s", what: "To the first token of a 32,000-token prompt, cold. Before M4a: 44.3 s." },
+  { v: "14.41", unit: "tokens/s", what: "One request, short prompt. Before M4a: 14.04." },
 ];
-export const FIGURES_NOTE = "DGX Spark, Qwen3-8B in BF16, 0.1.0's release checks, the server's defaults, median of 5 runs. Decode measured on the engine core.";
+export const FIGURES_NOTE =
+  "DGX Spark, Qwen3-8B in BF16, torclm bench on 8 December 2026, against the build before M4a's kernel work, median of 5 runs (32K: 3). Decode measured on the engine core. The first-token targets were met; the decode targets were not.";
 
 export type State = "done" | "released" | "next" | "planned";
-export const MILESTONES: { id: string; name: string; state: State }[] = [
+export const MILESTONES: { id: string; name: string; state: State; label?: string }[] = [
   { id: "M0", name: "Toolchain spike", state: "done" },
   { id: "M1", name: "Public repository and foundations", state: "done" },
   { id: "M2", name: "Qwen3-8B, correct", state: "done" },
-  { id: "M3", name: "Serving: the first release", state: "released" },
-  { id: "M4", name: "Qwen3-8B, fast", state: "next" },
+  { id: "M3", name: "Serving: the first release", state: "done", label: "Done: 0.1.0" },
+  { id: "M4", name: "Qwen3-8B, fast", state: "released", label: `M4a released: ${VERSION}` },
   { id: "M5", name: "Qwen3.8-27B", state: "planned" },
   { id: "M6", name: "Drafters and the agent APIs", state: "planned" },
   { id: "M7", name: "Inkling 2 Mini", state: "planned" },
@@ -81,10 +84,10 @@ export const BUILT = [
 ];
 
 // The docs page (/docs/): `torclm serve`'s options and a few verified commands. Source: docs/serving.md, the README's
-// "Install" and "Run", docs/qwen3.md and the CHANGELOG, at 0.1.0. Text between backticks renders as code.
+// "Install" and "Run", docs/qwen3.md, docs/bench.md and the CHANGELOG, at the release's tag. Text between backticks renders as code.
 export const IMAGE_TAGS = [
-  { tags: [VERSION, "0.1", "latest"], what: "On a distroless base, no shell." },
-  { tags: [`${VERSION}-ubuntu24.04`, "0.1-ubuntu24.04", "latest-ubuntu24.04"], what: "On Ubuntu 24.04, with a shell. The same binary." },
+  { tags: [VERSION, MINOR, "latest"], what: "On a distroless base, no shell." },
+  { tags: [`${VERSION}-ubuntu24.04`, `${MINOR}-ubuntu24.04`, "latest-ubuntu24.04"], what: "On Ubuntu 24.04, with a shell. The same binary." },
 ];
 
 export const OPTIONS: { name: string; def: string; what: string }[] = [
@@ -102,7 +105,8 @@ export const OPTIONS: { name: string; def: string; what: string }[] = [
   { name: "`--max-num-seqs`", def: "`8`", what: "Requests running at once. More wait; they are not refused." },
   { name: "`--max-num-batched-tokens`", def: "`2048`", what: "Rows one step computes at most." },
   { name: "`--long-prefill-token-threshold`", def: "`512`", what: "Rows of a prompt chunk while another request runs. A prompt alone is not cut." },
-  { name: "`--reproducible`", def: "off", what: "The same reply, bit for bit, whatever runs beside it. Costs 18 to 21 % of one request's decode speed." },
+  { name: "`--reproducible`", def: "off", what: "The same reply, bit for bit, whatever runs beside it. Costs 18 to 21 % of one request's decode speed (measured on 0.1.0)." },
+  { name: "`--exact`", def: "off", what: "Every lossy precision choice off: prompt attention keeps its weights in FP32 (`attention_p=f32`), as in 0.1.0. Independent of `--reproducible`." },
   { name: "`--enable-prefix-caching`, `--no-enable-prefix-caching`", def: "on", what: "The prefix cache: a conversation's earlier prompt is read once, not at every turn." },
   { name: "`--log-level`", def: "`info`", what: "One line per request on standard error; never a prompt, a reply or a key." },
 ];
@@ -159,7 +163,7 @@ $ docker run --rm --gpus all \\
       },
       "max_position_embeddings": 131072
     }'`,
-    after: "Fit the factor to the length you need: 2.0 serves 65,536 tokens, with `--max-model-len 65536` and `max_position_embeddings` set to 65536 or left out. One request of 131,072 tokens fills the default 18 GiB pool, so a second one waits. A long prompt the cache has not seen is slow until M4 (about 45 s at 32,000 tokens, 9 minutes at 120,000); the next turn, from the cache, takes seconds.",
+    after: "Fit the factor to the length you need: 2.0 serves 65,536 tokens, with `--max-model-len 65536` and `max_position_embeddings` set to 65536 or left out. One request of 131,072 tokens fills the default 18 GiB pool, so a second one waits. A long prompt the cache has not seen takes about 13 s at 32,000 tokens and about 2 minutes at 120,000 (45 s and 9 minutes in 0.1.0); the next turn, from the cache, takes seconds.",
   },
   {
     id: "pool",
@@ -175,5 +179,20 @@ $ docker run --rm --gpus all \\
     cmd: `$ torclm serve --model Qwen/Qwen3-8B \\
     --override-generation-config '{"max_new_tokens": 4096}'`,
     after: "Start-up prints `output cap: 4096 tokens per reply`. The same option sets default sampling values, for example `'{\"max_new_tokens\": 4096, \"temperature\": 0.7}'`.",
+  },
+  {
+    id: "exact",
+    title: "Exact precision",
+    text: "By default, a prompt's attention runs on the tensor cores with its weights rounded to BF16, as FlashAttention does, and the answers are held to references made with the same rounding. Replies can differ from 0.1.0's in their last bits. `--exact` turns every lossy choice off and keeps 0.1.0's FP32 attention and its references.",
+    cmd: `$ torclm serve --model Qwen/Qwen3-8B --exact`,
+    after: "Start-up prints the configuration: `precision attention_p=bf16` by default, `attention_p=f32` under `--exact`. `chat` and `bench` take it too. Long prompts then take 0.1.0's time: about 9 minutes for 120,000 tokens instead of 2.",
+  },
+  {
+    id: "bench",
+    title: "Measure the speed",
+    text: "`torclm bench` loads the model as `serve` does and runs fixed workloads through the engine: decode with 1, 4 and 8 requests, and the time to the first token at 4,000 and 32,000 tokens. Each line has its median, its range and its share of the memory ceiling or the tensor cores' peak, measured a few seconds before.",
+    cmd: `$ torclm bench --model Qwen/Qwen3-8B --offline --csv bench.csv \\
+    --note "CI idle, nothing else on the GPU"`,
+    after: "The header is the receipt: the build and its commit, the checkpoint and its revision, the command line, the device and driver, the precision. `--note` records the machine's state and is printed as given. With YaRN on (`--hf-overrides`), a 120,000-token prompt is timed too. Plan the memory as for `serve`.",
   },
 ];

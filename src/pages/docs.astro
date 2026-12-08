@@ -11,7 +11,7 @@ const archive = `torclm-${VERSION}-aarch64-linux-sm_121a`;
 ---
 <Base
   title="Run TorcLM · options and examples"
-  description={`How to run TorcLM ${VERSION} on a DGX Spark: the container image, the archive, every torclm serve option and a few commands to start from.`}
+  description={`How to run TorcLM ${VERSION} on a DGX Spark: the container image, the archive, every torclm serve option and a few commands to start from, with precision and speed measurement.`}
   path="/docs/"
 >
   <Nav />
@@ -52,7 +52,7 @@ const archive = `torclm-${VERSION}-aarch64-linux-sm_121a`;
             <Cmd code={`$ sha256sum -c SHA256SUMS
 $ tar xzf ${archive}.tar.gz
 $ ./${archive}/torclm check`} />
-            <p class="muted step-note">The binary has its kernels compiled in for <code class="mono">sm_121a</code>, links only the system C libraries (glibc 2.34 or newer) and loads the NVIDIA driver at run time. <code class="mono">torclm check</code> says whether the machine qualifies.</p>
+            <p class="muted step-note">The binary has its kernels compiled in for <code class="mono">sm_121a</code>, links only the system C libraries (glibc 2.39 or newer, as on DGX OS; 0.1.0 needed 2.34) and loads the NVIDIA driver at run time. <code class="mono">torclm check</code> says whether the machine qualifies.</p>
           </div>
         </li>
       </ol>

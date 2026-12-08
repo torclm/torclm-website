@@ -29,8 +29,8 @@ import {
 
 <section id="serves" class="band sheet split" aria-labelledby="serves-title">
   <div class="split-text">
-    <h2 id="serves-title">What 0.1 serves, and what it does not yet.</h2>
-    <p class="muted">A first version that works in full for one person and a few agents. What is missing is written down, with the milestone that brings it.</p>
+    <h2 id="serves-title">What 0.2 serves, and what it does not yet.</h2>
+    <p class="muted">An early version that works in full for one person and a few agents. What is missing is written down, with the milestone that brings it.</p>
   </div>
   <dl class="spec">
     {SERVES.map((r) => (
@@ -66,8 +66,8 @@ import {
   <div class="split split-inner">
     <div class="split-text">
       <h2 id="speed-title">The memory sets the pace.</h2>
-      <p class="muted">Every new token reads every weight. For Qwen3-8B that is 15.1 GB, and the Spark streams about 250 GB/s: no token comes much faster than 60 ms. TorcLM runs at about 70 ms today, on kernels written to be read.</p>
-      <p class="muted">Making them fast is the next milestone, M4. Until it lands, TorcLM is not compared with vLLM or SGLang.</p>
+      <p class="muted">Every new token reads every weight. For Qwen3-8B that is 15.1 GB, which at the Spark's measured streaming ceiling sets a floor of about 62 ms a token. TorcLM takes about 69 ms, on kernels written to be read.</p>
+      <p class="muted">0.2.0 is M4's first step. Long prompts start faster: a cold 32,000-token prompt takes about 13&nbsp;s, against 45&nbsp;s in 0.1.0. Decode has barely moved, and its targets were missed. Fewer bytes a token, FP8 weights in 0.3.0, is what moves the floor; CUDA graphs, in 0.5.0, address the time between kernels.</p>
     </div>
     <div class="split-figure"><SpeedScale /></div>
   </div>
@@ -89,7 +89,7 @@ import {
         <TileMark state={m.state} />
         <span class="ms-id">{m.id}</span>
         <span class="ms-name">{m.name}</span>
-        <span class="ms-state">{STATE_LABEL[m.state]}</span>
+        <span class="ms-state">{m.label ?? STATE_LABEL[m.state]}</span>
       </li>
     ))}
   </ol>
@@ -105,7 +105,7 @@ import {
 
 <section class="band sheet closing" aria-labelledby="closing-title">
   <h2 id="closing-title" class="display">It works, it is checked, and it is young.</h2>
-  <p class="muted closing-text">{VERSION} is pre-alpha. Try it on your Spark, tell us what breaks, and watch the repository for M4.</p>
+  <p class="muted closing-text">{VERSION} is pre-alpha. Try it on your Spark, tell us what breaks, and watch the repository for 0.3.0, FP8 weights.</p>
   <div class="actions">
     <a class="button" href={RELEASE}>Download {VERSION}</a>
     <a class="text-link mono" href={GITHUB}>Star it on GitHub</a>
