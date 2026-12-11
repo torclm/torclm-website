@@ -159,6 +159,8 @@ h2.narrow { max-width: 15em; }
 .s-read { fill: var(--line); fill-opacity: 0.4; }
 .s-rest { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 2; }
 .s-today, .s-head { fill: var(--accent-line); }
+.s-was { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.s-floor.s-old { stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 3; }
 .s-arrow { fill: none; stroke: var(--accent-line); stroke-width: 1.5; stroke-dasharray: 6 5; }
 .scale-compact { display: none; }
 .scale-note { margin-top: 14px; font: 400 12.5px/1.5 "JetBrains Mono Variable", monospace; color: var(--dim); }

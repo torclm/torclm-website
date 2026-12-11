@@ -2,7 +2,7 @@
 // so without script, or under prefers-reduced-motion: reduce, the drawings stay as drawn.
 //   1. Hero drawing: draws itself in, then loops one token (a read sweeps the tiles, the token lifts away, the next rises).
 //      Hovering a callout lights the part it names and holds the loop.
-//   2. Speed scale: when in view, draws itself, then loops one token's read of the weights up to the floor and to today.
+//   2. Speed scale: when in view, draws itself, then loops one token's read of the FP8 weights up to their floor and to today, then the step from BF16.
 //   3. Milestone strip: once, when in view: done, released, next.
 import { gsap } from "gsap";
 
@@ -94,9 +94,9 @@ function scaleMotion(svg: SVGSVGElement) {
   const axis = svg.querySelector<SVGGeometryElement>(".s-main")!;
   drawable([axis]);
   const gbEl = svg.querySelector("#s-gb");
-  const gb = { v: 15.1 };
+  const gb = { v: 8.2 };
   gsap.set(all(svg, ".s-tick"), { scaleY: 0, transformOrigin: "50% 0%" });
-  gsap.set(all(svg, ".s-num, .s-label, .s-today, .s-head"), { opacity: 0 });
+  gsap.set(all(svg, ".s-num, .s-label, .s-today, .s-was, .s-head"), { opacity: 0 });
   gsap.set(all(svg, ".s-floor"), { scaleY: 0, transformOrigin: "50% 100%" });
   gsap.set(all(svg, "#s-read, #s-rest"), { scaleX: 0, transformOrigin: "0% 50%" });
   gsap.set(all(svg, ".s-arrow"), { scaleX: 0, transformOrigin: "100% 50%" });
@@ -106,7 +106,7 @@ function scaleMotion(svg: SVGSVGElement) {
     .set(all(svg, ".s-arrow"), { scaleX: 0, opacity: 1 })
     .set(all(svg, ".s-head, .s-m4"), { opacity: 0 })
     .to(all(svg, "#s-read"), { scaleX: 1, duration: 2.4, ease: "none" })
-    .fromTo(gb, { v: 0 }, { v: 15.1, duration: 2.4, ease: "none", onUpdate: () => { if (gbEl) gbEl.textContent = gb.v.toFixed(1); } }, "<")
+    .fromTo(gb, { v: 0 }, { v: 8.2, duration: 2.4, ease: "none", onUpdate: () => { if (gbEl) gbEl.textContent = gb.v.toFixed(1); } }, "<")
     .to(all(svg, "#s-rest"), { scaleX: 1, duration: 0.4, ease: "none" })
     .fromTo(all(svg, ".s-today"), { scale: 1.6, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.4, ease: "back.out(3)" })
     .to(all(svg, ".s-arrow"), { scaleX: 1, duration: 0.7, ease: "power2.out" }, "+=0.3")
@@ -118,7 +118,7 @@ function scaleMotion(svg: SVGSVGElement) {
     .to(all(svg, ".s-tick"), { scaleY: 1, duration: 0.25, stagger: 0.025 }, "-=0.4")
     .to(all(svg, ".s-num"), { opacity: 1, duration: 0.3, stagger: 0.04 }, "-=0.2")
     .to(all(svg, ".s-floor"), { scaleY: 1, duration: 0.45, ease: "power3.out" })
-    .to(all(svg, ".s-floor-label, .s-today, .s-today-label, .s-count"), { opacity: 1, duration: 0.3, stagger: 0.08 })
+    .to(all(svg, ".s-floor-label, .s-was, .s-today, .s-today-label, .s-count"), { opacity: 1, duration: 0.3, stagger: 0.08 })
     .add(() => { loop.play(0); });
 
   return inView(svg, 0.4, (on) => {

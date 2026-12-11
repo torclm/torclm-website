@@ -1,6 +1,6 @@
 // Every fact on the page, in one place. Sources: the engine's README, CHANGELOG, release notes and docs/roadmap.md
 // (github.com/torclm/torclm). Speed figures are the README's; keep them in step with it.
-export const VERSION = "0.2.0";
+export const VERSION = "0.3.0";
 const MINOR = VERSION.split(".").slice(0, 2).join(".");
 export const GITHUB = "https://github.com/torclm/torclm";
 export const RELEASE = `https://github.com/torclm/torclm/releases/tag/v${VERSION}`;
@@ -12,7 +12,7 @@ export const DESIGN = "https://github.com/torclm/torclm/blob/main/docs/design.md
 export const TAGLINE = "Tokens On Rust and CUDA, for language models";
 export const BOOK = "TorcLM: Building an LLM Inference Engine in Rust for the DGX Spark";
 export const WHAT =
-  "TorcLM is an open-source inference engine in Rust and CUDA, written for the NVIDIA DGX Spark. Version 0.2 serves Qwen3 through the OpenAI API, with batching and a prefix cache, so a coding agent like OpenCode works against it from start to finish.";
+  "TorcLM is an open-source inference engine in Rust and CUDA, written for the NVIDIA DGX Spark. Version 0.3 serves Qwen3 through the OpenAI API, with batching and a prefix cache, so a coding agent like OpenCode works against it from start to finish. Qwen3-8B also runs from its FP8 checkpoints, about 1.8 times as fast in decode.";
 
 export const STEPS = [
   { title: "Pull the image", cmd: `$ docker pull ${IMAGE}:${VERSION}`, note: "The release's binary and nothing else, with signed provenance and an SBOM." },
@@ -35,15 +35,17 @@ export const SERVES: { k: string; v: string; code?: string }[] = [
   { k: "SERVING", v: "Up to 8 requests at once, with continuous batching, chunked prefill and a paged KV cache." },
   { k: "PREFIX CACHE", v: "On by default: an agent's long prompt is read once, not at every turn." },
   { k: "CONTEXT", v: "40,960 tokens; up to 131,072 with YaRN, on request." },
+  { k: "WEIGHTS", v: "BF16, or FP8 for Qwen3-8B from Qwen/Qwen3-8B-FP8 and nvidia/Qwen3-8B-FP8, as published. An FP8 run gives, bit for bit, the logits of the checkpoint's dequantized BF16 copy; activations and the KV cache stay BF16." },
   { k: "PRECISION", v: "Prompt attention rounds its weights to BF16, held to references made with the same rounding. --exact keeps 0.1.0's FP32 attention.", code: "--exact" },
   { k: "SAMPLING", v: "Temperature, top-k, top-p, presence and frequency penalties, and a seed. With --reproducible, the same reply bit for bit.", code: "--reproducible" },
-  { k: "NOT YET", v: "The Responses and Anthropic Messages APIs (M6). Grammars (M6). FP8 weights (0.3.0), an FP8 KV cache (0.4.0), CUDA graphs (0.5.0) and NVFP4 weights (0.6.0)." },
+  { k: "NOT YET", v: "The Responses and Anthropic Messages APIs (M6). Grammars (M6). An FP8 KV cache (0.4.0), CUDA graphs with overlapped scheduling (0.5.0) and NVFP4 weights (0.6.0)." },
 ];
 
 export const MODELS_NOW = [
   { name: "Qwen3-8B", state: "Checked against transformers", note: "The reference model: tuned and measured; about 36 GB at the server's defaults." },
-  { name: "Qwen3-4B", state: "Checked against transformers", note: "Under its own, looser tolerances. On 0.2.0 the comparison passes under --exact; its batching check is above the current limit, as on 0.1.0, and a diagnosis is open." },
-  { name: "Qwen3 0.6B, 1.7B, 4B-Instruct-2507, 14B, 32B", state: "Runs", note: "They load, answer and call tools; not compared with a reference yet. 14B and 32B were run again on 0.2.0." },
+  { name: "Qwen3-8B-FP8, Qwen's and NVIDIA's", state: "Checked against transformers", note: "Each against references made from its own dequantized BF16 copy, alone and batched. 9.44 GB of weights instead of 16.38. One batching line on NVIDIA's is a known, diagnosed exception." },
+  { name: "Qwen3-4B", state: "Checked against transformers", note: "Under its own tolerances. Under --exact, the comparison and its batching check pass." },
+  { name: "Qwen3 0.6B, 1.7B, 4B-Instruct-2507, 14B, 32B", state: "Runs", note: "They load, answer and call tools; not compared with a reference yet." },
 ];
 export const MODELS_NEXT = [
   { name: "Qwen3.8-27B", state: "Planned · M5", note: "Gated DeltaNet layers and FP8 GEMMs." },
@@ -52,12 +54,12 @@ export const MODELS_NEXT = [
 ];
 
 export const FIGURES = [
-  { v: "0.96", unit: "s", what: "To the first token of a 4,000-token prompt. Before M4a: 1.49 s." },
-  { v: "13.3", unit: "s", what: "To the first token of a 32,000-token prompt, cold. Before M4a: 44.3 s." },
-  { v: "14.41", unit: "tokens/s", what: "One request, short prompt. Before M4a: 14.04." },
+  { v: "26.47", unit: "tokens/s", what: "One request, short prompt, FP8 weights. BF16: 14.55." },
+  { v: "95.3", unit: "tokens/s", what: "Four requests at 1K context, in total, FP8 weights. BF16: 55.0." },
+  { v: "9.44", unit: "GB", what: "Weights in memory with FP8. BF16: 16.38 GB. With the KV pool sized from what is left, about 47,000 more tokens fit." },
 ];
 export const FIGURES_NOTE =
-  "DGX Spark, Qwen3-8B in BF16, torclm bench on 8 December 2026, against the build before M4a's kernel work, median of 5 runs (32K: 3). Decode measured on the engine core. The first-token targets were met; the decode targets were not.";
+  "DGX Spark, Qwen3-8B, torclm bench on 11 December 2026, median of 5 runs. FP8 is Qwen/Qwen3-8B-FP8 (nvidia/Qwen3-8B-FP8 within 0.5 %), BF16 the same build the same evening. Decode measured on the engine core. Prompts take about 2 % longer with FP8 weights. Two kernel targets were missed: see the README.";
 
 export type State = "done" | "released" | "next" | "planned";
 export const MILESTONES: { id: string; name: string; state: State; label?: string }[] = [
@@ -65,7 +67,7 @@ export const MILESTONES: { id: string; name: string; state: State; label?: strin
   { id: "M1", name: "Public repository and foundations", state: "done" },
   { id: "M2", name: "Qwen3-8B, correct", state: "done" },
   { id: "M3", name: "Serving: the first release", state: "done", label: "Done: 0.1.0" },
-  { id: "M4", name: "Qwen3-8B, fast", state: "released", label: `M4a released: ${VERSION}` },
+  { id: "M4", name: "Qwen3-8B, fast", state: "released", label: `M4b released: ${VERSION}` },
   { id: "M5", name: "Qwen3.8-27B", state: "planned" },
   { id: "M6", name: "Drafters and the agent APIs", state: "planned" },
   { id: "M7", name: "Inkling 2 Mini", state: "planned" },
@@ -179,6 +181,13 @@ $ docker run --rm --gpus all \\
     cmd: `$ torclm serve --model Qwen/Qwen3-8B \\
     --override-generation-config '{"max_new_tokens": 4096}'`,
     after: "Start-up prints `output cap: 4096 tokens per reply`. The same option sets default sampling values, for example `'{\"max_new_tokens\": 4096, \"temperature\": 0.7}'`.",
+  },
+  {
+    id: "fp8",
+    title: "FP8 weights",
+    text: "Qwen3-8B's two FP8 checkpoints are served as published, with no conversion step: `Qwen/Qwen3-8B-FP8` (one scale per 128 × 128 block) and `nvidia/Qwen3-8B-FP8` (one scale per matrix). The weights stay in FP8 in memory and each is turned back into BF16 inside the kernel, as the references do it, so a reply is, bit for bit, the one the checkpoint's dequantized BF16 copy would give.",
+    cmd: `$ torclm serve --model Qwen/Qwen3-8B-FP8`,
+    after: "Start-up prints the format, `weights fp8 e4m3, 128x128 block scales` or `per-tensor scales`. The activations and the KV cache stay BF16, and `--kv-cache-dtype fp8` is refused (an FP8 KV cache is planned for 0.4.0). The KV pool is a fixed 18 GiB by default; size it with `--gpu-memory-utilization` to turn the 7 GB the weights free into cache. Offline, a snapshot fetched by commit needs the same `--revision`. Every other option works as for BF16.",
   },
   {
     id: "exact",
