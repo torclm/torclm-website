@@ -3,6 +3,7 @@ import Base from "../layouts/Base.astro";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import Cmd from "../components/Cmd.astro";
+import Weighted from "../components/Weighted.astro";
 import { EXAMPLES, IMAGE, IMAGE_TAGS, OPTIONS, OPTIONS_NOTE, QWEN3, RELEASE, SERVING, VERSION } from "../lib/content";
 
 // Text between backticks becomes code.
@@ -93,7 +94,7 @@ $ ./${archive}/torclm check`} />
             <p class="step-title">Connect a client</p>
             <Cmd copy={false} code={`base URL  http://127.0.0.1:8000/v1
 model     Qwen/Qwen3-8B`} />
-            <p class="muted step-note">OpenCode, or any OpenAI-compatible client; with a key, add <code class="mono">Authorization: Bearer &lt;key&gt;</code> or set it as the client's API key. To talk to a model in the terminal instead: <code class="mono">torclm chat --model Qwen/Qwen3-8B</code>.</p>
+            <p class="muted step-note">OpenCode, or any OpenAI-compatible client; with a key, add <code class="mono">Authorization: Bearer &lt;key&gt;</code> or set it as the client's API key. To talk to a model in the terminal instead: <code class="mono">torclm chat --model <Weighted text="Qwen/Qwen3-8B" /></code>.</p>
           </div>
         </li>
       </ol>

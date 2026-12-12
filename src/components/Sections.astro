@@ -2,6 +2,7 @@
 import SpeedScale from "./SpeedScale.astro";
 import TileMark from "./TileMark.astro";
 import Cmd from "./Cmd.astro";
+import Weighted from "./Weighted.astro";
 import {
   BOOK, BUILT, FIGURES, FIGURES_NOTE, GITHUB, MILESTONES, MODELS_NEXT, MODELS_NOW, RELEASE, ROADMAP, SERVES, STATE_LABEL, STEPS, VERSION,
 } from "../lib/content";
@@ -20,7 +21,7 @@ import {
         <div class="step-body">
           <p class="step-title">{s.title}</p>
           <Cmd code={s.cmd} label={s.title} />
-          {s.note && <p class="muted step-note">{s.note}</p>}
+          {s.note && <p class="muted step-note"><Weighted text={s.note} /></p>}
         </div>
       </li>
     ))}

@@ -1,6 +1,10 @@
 ---
 // A shell command, coloured at build time, with a copy button. Lines that start with "$ " are commands:
 // the copy drops the prompt and keeps continuation lines as they are.
+// A command that names the BF16 model (Qwen/Qwen3-8B) also gets its FP8 twin (Qwen/Qwen3-8B-FP8) and a
+// BF16 / FP8 switch. The switch sets the weights for the whole site (html[data-weights], remembered in
+// localStorage, set early in Base.astro); without JavaScript the switch is hidden and BF16 shows.
+import { toFp8 } from "../lib/weights";
 interface Props { code: string; copy?: boolean; label?: string }
 const { code, copy = true, label = "the command" } = Astro.props;
 
@@ -21,25 +25,54 @@ function colour(src: string) {
   }
   return out + esc(src.slice(at));
 }
-const text = code.split("\n").map((l) => (l.startsWith("$ ") ? l.slice(2) : l)).join("\n");
+const plain = (src: string) => src.split("\n").map((l) => (l.startsWith("$ ") ? l.slice(2) : l)).join("\n");
+const fp8 = toFp8(code);
+const switchable = fp8 !== code;
 ---
-<div class="cmd">
-  <pre class="cmd-code mono" tabindex="0" aria-label={`Command: ${label}`}><code set:html={colour(code)} /></pre>
-  {copy && <button type="button" class="cmd-copy mono" data-copy={text} aria-label={`Copy: ${label}`}><span aria-live="polite">Copy</span></button>}
-</div>
+{switchable ? (
+  <div class="cmd cmd-switchable">
+    <div class="cmd-switch mono" role="group" aria-label="Weights for the commands on this page">
+      <button type="button" data-weights-set="bf16" aria-pressed="true">BF16</button>
+      <button type="button" data-weights-set="fp8" aria-pressed="false">FP8</button>
+    </div>
+    <pre class="cmd-code mono w-bf16" tabindex="0" aria-label={`Command, BF16 weights: ${label}`}><code set:html={colour(code)} /></pre>
+    <pre class="cmd-code mono w-fp8" tabindex="0" aria-label={`Command, FP8 weights: ${label}`}><code set:html={colour(fp8)} /></pre>
+    {copy && <button type="button" class="cmd-copy mono" data-copy={plain(code)} data-copy-fp8={plain(fp8)} aria-label={`Copy: ${label}`}><span aria-live="polite">Copy</span></button>}
+  </div>
+) : (
+  <div class="cmd">
+    <pre class="cmd-code mono" tabindex="0" aria-label={`Command: ${label}`}><code set:html={colour(code)} /></pre>
+    {copy && <button type="button" class="cmd-copy mono" data-copy={plain(code)} aria-label={`Copy: ${label}`}><span aria-live="polite">Copy</span></button>}
+  </div>
+)}
 
 <script>
+  const root = document.documentElement;
+  const sync = () => document.querySelectorAll<HTMLButtonElement>("[data-weights-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.weightsSet === (root.dataset.weights ?? "bf16"))));
+  sync();
   document.addEventListener("click", async (e) => {
-    const b = (e.target as Element).closest<HTMLButtonElement>("[data-copy]");
+    const target = e.target as Element;
+    const w = target.closest<HTMLButtonElement>("[data-weights-set]");
+    if (w) {
+      // Blocks above change height when the weights change: keep the clicked switch where it was.
+      const before = w.getBoundingClientRect().top;
+      root.dataset.weights = w.dataset.weightsSet!;
+      try { localStorage.setItem("torclm-weights", root.dataset.weights); } catch {}
+      sync();
+      window.scrollBy(0, w.getBoundingClientRect().top - before);
+      return;
+    }
+    const b = target.closest<HTMLButtonElement>("[data-copy]");
     if (!b) return;
     const label = b.querySelector("span")!;
+    const fp8 = root.dataset.weights === "fp8" && b.dataset.copyFp8;
     try {
-      await navigator.clipboard.writeText(b.dataset.copy!);
+      await navigator.clipboard.writeText(fp8 || b.dataset.copy!);
       label.textContent = "Copied";
     } catch {
-      // No clipboard access: select the command so the reader can copy it by hand.
-      const sel = getSelection();
-      sel?.selectAllChildren(b.parentElement!.querySelector("code")!);
+      // No clipboard access: select the visible command so the reader can copy it by hand.
+      const shown = [...b.parentElement!.querySelectorAll<HTMLElement>("pre code")].find((c) => c.offsetParent !== null);
+      getSelection()?.selectAllChildren(shown ?? b.parentElement!.querySelector("code")!);
       label.textContent = "Selected";
     }
     setTimeout(() => (label.textContent = "Copy"), 1600);
