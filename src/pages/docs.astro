@@ -81,6 +81,7 @@ $ ./${archive}/torclm check`} />
             <Cmd code={`$ curl -sN http://127.0.0.1:8000/v1/chat/completions \\
     -H 'Content-Type: application/json' \\
     -d '{
+      "model": "Qwen/Qwen3-8B",
       "messages": [
         {"role": "user", "content": "What is the capital of France?"}
       ],
