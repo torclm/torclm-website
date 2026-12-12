@@ -34,6 +34,10 @@ const og = new URL("/og.png", Astro.site).href;
         try { saved = localStorage.getItem("torclm-theme"); } catch (e) {}
         // Dark leads; the switch in the navigation offers light and remembers the choice.
         document.documentElement.dataset.theme = saved === "light" ? "light" : "dark";
+        // Weights for the commands (BF16 or FP8), chosen with the switch on a command; BF16 leads.
+        var weights = null;
+        try { weights = localStorage.getItem("torclm-weights"); } catch (e) {}
+        document.documentElement.dataset.weights = weights === "fp8" ? "fp8" : "bf16";
         // Motion: hide the hero drawing until its draw-in starts, so it does not flash complete first.
         // The class is dropped after 2.5 s if the script never runs: the drawing then shows as drawn.
         if (window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {

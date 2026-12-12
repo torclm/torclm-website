@@ -2,6 +2,7 @@
 import SpeedScale from "./SpeedScale.astro";
 import TileMark from "./TileMark.astro";
 import Cmd from "./Cmd.astro";
+import Weighted from "./Weighted.astro";
 import {
   BOOK, BUILT, FIGURES, FIGURES_NOTE, GITHUB, MILESTONES, MODELS_NEXT, MODELS_NOW, RELEASE, ROADMAP, SERVES, STATE_LABEL, STEPS, VERSION,
 } from "../lib/content";
@@ -20,7 +21,7 @@ import {
         <div class="step-body">
           <p class="step-title">{s.title}</p>
           <Cmd code={s.cmd} label={s.title} />
-          {s.note && <p class="muted step-note">{s.note}</p>}
+          {s.note && <p class="muted step-note"><Weighted text={s.note} /></p>}
         </div>
       </li>
     ))}
@@ -29,7 +30,7 @@ import {
 
 <section id="serves" class="band sheet split" aria-labelledby="serves-title">
   <div class="split-text">
-    <h2 id="serves-title">What 0.2 serves, and what it does not yet.</h2>
+    <h2 id="serves-title">What 0.3 serves, and what it does not yet.</h2>
     <p class="muted">An early version that works in full for one person and a few agents. What is missing is written down, with the milestone that brings it.</p>
   </div>
   <dl class="spec">
@@ -66,8 +67,8 @@ import {
   <div class="split split-inner">
     <div class="split-text">
       <h2 id="speed-title">The memory sets the pace.</h2>
-      <p class="muted">Every new token reads every weight. For Qwen3-8B that is 15.1 GB, which at the Spark's measured streaming ceiling sets a floor of about 62 ms a token. TorcLM takes about 69 ms, on kernels written to be read.</p>
-      <p class="muted">0.2.0 is M4's first step. Long prompts start faster: a cold 32,000-token prompt takes about 13&nbsp;s, against 45&nbsp;s in 0.1.0. Decode has barely moved, and its targets were missed. Fewer bytes a token, FP8 weights in 0.3.0, is what moves the floor; CUDA graphs, in 0.5.0, address the time between kernels.</p>
+      <p class="muted">Every new token reads every weight. In BF16, Qwen3-8B's weights are 15.1 GB, a floor of about 62 ms a token at the Spark's measured streaming ceiling, and TorcLM takes about 69 ms. Its FP8 checkpoints store each weight in one byte, so a token reads about 8.2 GB and TorcLM takes about 38 ms.</p>
+      <p class="muted">0.3.0 is M4's second step. Prompts stay bound by the tensor cores, which still multiply BF16 values, and take about 2&nbsp;% longer than in BF16. On the BF16 checkpoint, nothing is slower than in 0.2.0 and the tokens are the same. CUDA graphs, in 0.5.0, address the time the GPU spends between kernels.</p>
     </div>
     <div class="split-figure"><SpeedScale /></div>
   </div>
@@ -105,7 +106,7 @@ import {
 
 <section class="band sheet closing" aria-labelledby="closing-title">
   <h2 id="closing-title" class="display">It works, it is checked, and it is young.</h2>
-  <p class="muted closing-text">{VERSION} is pre-alpha. Try it on your Spark, tell us what breaks, and watch the repository for 0.3.0, FP8 weights.</p>
+  <p class="muted closing-text">{VERSION} is pre-alpha. Try it on your Spark, tell us what breaks, and watch the repository for 0.4.0, an FP8 KV cache.</p>
   <div class="actions">
     <a class="button" href={RELEASE}>Download {VERSION}</a>
     <a class="text-link mono" href={GITHUB}>Star it on GitHub</a>

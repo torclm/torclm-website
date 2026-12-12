@@ -1,34 +1,47 @@
 ---
-// Milliseconds per generated token, Qwen3-8B, one request: the floor (~62 ms, 15.1 GB of weights at the measured ceiling) and 0.2.0 (69.4 ms).
-// Source: the engine's README. The markup is the final state; src/scripts/motion.ts replays one token's read when in view.
+// Milliseconds per generated token, Qwen3-8B, one request, BF16 and FP8 weights. Source: the engine's README.
+// BF16: 15.1 GB of weights a token, a floor of about 62 ms, 68.7 ms a step (14.55 tokens/s).
+// FP8: about 8.2 GB a token, 37.8 ms a step (26.47 tokens/s) at 88 % of the memory ceiling, so the read alone takes about 33 ms.
+// The markup is the final state; src/scripts/motion.ts replays one FP8 token's read when in view.
 const x = (ms: number) => 40 + ms * 9.5;
 const ticks = Array.from({ length: 17 }, (_, i) => i * 5);
-const today = 69.4;
-const floor = 62;
+const fp8 = 37.8;
+const fp8Floor = 33.3;
+const bf16 = 68.7;
+const bf16Floor = 62;
+const c = (ms: number) => 20 + ms * 4;
 ---
-<svg id="speed-scale" class="scale scale-wide" viewBox="0 0 820 190" role="img" aria-label="Scale in milliseconds per token, Qwen3-8B, one request: reading the 15.1 GB of weights sets a floor of about 62 ms; TorcLM takes about 69 ms today; FP8 weights in 0.3.0 will move the floor">
-  <rect id="s-read" class="s-read" x={x(0)} y="84" width={x(floor) - x(0)} height="9" />
-  <rect id="s-rest" class="s-rest" x={x(floor)} y="84.5" width={(x(today) - x(floor)).toFixed(2)} height="8" />
+<svg id="speed-scale" class="scale scale-wide" viewBox="0 0 820 190" role="img" aria-label="Scale in milliseconds per token, Qwen3-8B, one request: in BF16, reading the 15.1 GB of weights sets a floor of about 62 ms and TorcLM takes about 69 ms; with FP8 weights a token reads about 8.2 GB, a floor of about 33 ms, and TorcLM takes about 38 ms">
+  <rect id="s-read" class="s-read" x={x(0)} y="84" width={x(fp8Floor) - x(0)} height="9" />
+  <rect id="s-rest" class="s-rest" x={x(fp8Floor)} y="84.5" width={(x(fp8) - x(fp8Floor)).toFixed(2)} height="8" />
   <line class="s-axis s-main" x1="40" y1="96" x2="800" y2="96" />
   {ticks.map((v) => <line class={v % 20 === 0 ? "s-tick s-major" : "s-tick"} x1={x(v)} y1="96" x2={x(v)} y2={v % 20 === 0 ? 110 : 102} />)}
   {ticks.filter((v) => v % 20 === 0).map((v) => <text class="s-num" x={x(v)} y="130" text-anchor="middle">{v}</text>)}
   <text class="s-num" x="800" y="84" text-anchor="end">ms / token</text>
-  <line class="s-floor" x1={x(floor)} y1="40" x2={x(floor)} y2="96" />
-  <text class="s-label s-floor-label" x={x(floor)} y="30" text-anchor="middle">Floor: about 62 ms</text>
-  <rect class="s-today" x={x(today) - 7} y="89" width="14" height="14" transform={`rotate(45 ${x(today)} 96)`} />
-  <text class="s-label s-plain s-today-label" x={x(today)} y="166" text-anchor="middle">Today: about 69 ms</text>
-  <text class="s-label s-plain s-count" x="40" y="166">Weights read: <tspan id="s-gb">15.1</tspan> GB</text>
-  <path class="s-arrow" d={`M${x(floor) - 8} 62 H${x(floor) - 150}`} />
-  <path class="s-head" d={`M${x(floor) - 150} 56 l-10 6 l10 6 z`} />
-  <text class="s-label s-plain s-m4" x={x(floor) - 170} y="66" text-anchor="end">0.3.0: FP8 weights move the floor</text>
+  <line class="s-floor" x1={x(fp8Floor)} y1="40" x2={x(fp8Floor)} y2="96" />
+  <text class="s-label s-floor-label" x={x(fp8Floor)} y="30" text-anchor="middle">FP8 floor: about 33 ms</text>
+  <line class="s-floor s-old" x1={x(bf16Floor)} y1="40" x2={x(bf16Floor)} y2="96" />
+  <text class="s-label s-floor-label s-plain" x={x(bf16Floor)} y="30" text-anchor="middle">BF16 floor: about 62 ms</text>
+  <rect class="s-was" x={x(bf16) - 6} y="90" width="12" height="12" transform={`rotate(45 ${x(bf16)} 96)`} />
+  <text class="s-label s-plain s-today-label" x={x(bf16)} y="166" text-anchor="middle">BF16: about 69 ms</text>
+  <rect class="s-today" x={x(fp8) - 7} y="89" width="14" height="14" transform={`rotate(45 ${x(fp8)} 96)`} />
+  <text class="s-label s-plain s-today-label" x={x(fp8)} y="166" text-anchor="middle">FP8: about 38 ms</text>
+  <text class="s-label s-plain s-count" x="40" y="166">Read: <tspan id="s-gb">8.2</tspan> GB</text>
+  <path class="s-arrow" d={`M${x(bf16Floor) - 12} 62 H${x(fp8) + 14}`} />
+  <path class="s-head" d={`M${x(fp8) + 14} 56 l-10 6 l10 6 z`} />
+  <text class="s-label s-plain s-m4" x={(x(bf16Floor) + x(fp8)) / 2} y="54" text-anchor="middle">0.3.0: FP8 weights</text>
 </svg>
-<svg class="scale scale-compact" viewBox="0 0 360 150" role="img" aria-label="Scale in milliseconds per token: the floor near 62 ms, today about 69 ms">
+<svg class="scale scale-compact" viewBox="0 0 360 150" role="img" aria-label="Scale in milliseconds per token: with FP8 weights the floor is near 33 ms and TorcLM takes about 38 ms; in BF16 the floor is near 62 ms and TorcLM takes about 69 ms">
   <line class="s-axis" x1="20" y1="60" x2="340" y2="60" />
-  {[0, 10, 20, 30, 40, 50, 60, 70, 80].map((v) => <line class={v % 20 === 0 ? "s-tick s-major" : "s-tick"} x1={20 + v * 4} y1="60" x2={20 + v * 4} y2={v % 20 === 0 ? 72 : 66} />)}
-  {[0, 20, 40, 60, 80].map((v) => <text class="s-num" x={20 + v * 4} y="90" text-anchor="middle">{v}</text>)}
-  <line class="s-floor" x1="268" y1="22" x2="268" y2="60" />
-  <text class="s-label" x="264" y="16" text-anchor="end">Floor: ~62 ms</text>
-  <rect class="s-today" x="291.6" y="102" width="12" height="12" transform="rotate(45 297.6 108)" />
-  <text class="s-label s-plain" x="297.6" y="138" text-anchor="middle">Today: ~69 ms</text>
+  {[0, 10, 20, 30, 40, 50, 60, 70, 80].map((v) => <line class={v % 20 === 0 ? "s-tick s-major" : "s-tick"} x1={c(v)} y1="60" x2={c(v)} y2={v % 20 === 0 ? 72 : 66} />)}
+  {[0, 20, 40, 60, 80].map((v) => <text class="s-num" x={c(v)} y="90" text-anchor="middle">{v}</text>)}
+  <line class="s-floor" x1={c(fp8Floor)} y1="22" x2={c(fp8Floor)} y2="60" />
+  <text class="s-label" x={c(fp8Floor) - 4} y="16" text-anchor="end">FP8 ~33</text>
+  <line class="s-floor s-old" x1={c(bf16Floor)} y1="22" x2={c(bf16Floor)} y2="60" />
+  <text class="s-label s-plain" x={c(bf16Floor) - 4} y="16" text-anchor="end">BF16 ~62</text>
+  <rect class="s-today" x={c(fp8) - 6} y="102" width="12" height="12" transform={`rotate(45 ${c(fp8)} 108)`} />
+  <text class="s-label s-plain" x={c(fp8)} y="138" text-anchor="middle">FP8 ~38</text>
+  <rect class="s-was" x={c(bf16) - 5} y="103" width="10" height="10" transform={`rotate(45 ${c(bf16)} 108)`} />
+  <text class="s-label s-plain" x={c(bf16)} y="138" text-anchor="middle">BF16 ~69</text>
 </svg>
-<p class="scale-note">Milliseconds per token, Qwen3-8B, one request. The floor is the time to read the 15.1 GB of weights at the streaming ceiling measured that day, 237 to 246 GB/s.</p>
+<p class="scale-note">Milliseconds per token, Qwen3-8B, one request. A floor is the time to read the weights at the memory's streaming ceiling: 15.1 GB a token in BF16, about 8.2 GB with FP8 weights. With FP8, TorcLM runs at 88 % of that ceiling.</p>

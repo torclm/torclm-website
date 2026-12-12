@@ -1,0 +1,16 @@
+---
+// A sentence that names the BF16 model, with the FP8 model in its place when the page's weights are FP8
+// (the switch on a command; see Cmd.astro).
+import { BF16_MODEL, FP8_MODEL, modelParts } from "../lib/weights";
+interface Props { text: string; code?: boolean }
+const { text, code = false } = Astro.props;
+const parts = modelParts(text);
+---
+{parts.map((p, i) => (
+  <Fragment>
+    {p}
+    {i < parts.length - 1 && (code
+      ? <Fragment><code class="mono w-bf16">{BF16_MODEL}</code><code class="mono w-fp8">{FP8_MODEL}</code></Fragment>
+      : <Fragment><span class="w-bf16">{BF16_MODEL}</span><span class="w-fp8">{FP8_MODEL}</span></Fragment>)}
+  </Fragment>
+))}
