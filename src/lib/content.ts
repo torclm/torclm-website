@@ -59,7 +59,7 @@ export const FIGURES = [
   { v: "254,192", unit: "tokens", what: "In the default 18 GiB KV pool, with the FP8 cache. With the cache in BF16: 131,072." },
 ];
 export const FIGURES_NOTE =
-  "DGX Spark, Qwen3-8B, torclm bench on 17 December 2026, CI idle and nothing else on the GPU, A-B-B-A against the 0.3.0 binary, Qwen/Qwen3-8B-FP8 (nvidia/Qwen3-8B-FP8 in the README). The first token of a 32,000-token prompt: 13.6 s in 0.3.0, 11.5 s on Qwen's, 11.7 s on NVIDIA's. One request after a short prompt decodes at 25.8 tokens/s, as before. Missed: with both options on, NVIDIA's 32K first token is 13.8 % sooner, not 15 %, and two kernel targets: see the README.";
+  "DGX Spark, Qwen3-8B, torclm bench on 17 December 2026, CI idle and nothing else on the GPU, A-B-B-A against the 0.3.0 binary, Qwen/Qwen3-8B-FP8 and nvidia/Qwen3-8B-FP8. The first token of a 32,000-token prompt: 13.6 s in 0.3.0, 11.5 s on Qwen's, 11.7 s on NVIDIA's. One request after a short prompt decodes at 25.8 tokens/s, as before. Missed: with both options on, NVIDIA's 32K first token is 13.8 % sooner, not 15 %, and two kernel targets: see the README.";
 
 export type State = "done" | "released" | "next" | "planned";
 export const MILESTONES: { id: string; name: string; state: State; label?: string }[] = [
