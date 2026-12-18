@@ -1,6 +1,6 @@
 // Every fact on the page, in one place. Sources: the engine's README, CHANGELOG, release notes and docs/roadmap.md
 // (github.com/torclm/torclm). Speed figures are the README's; keep them in step with it.
-export const VERSION = "0.3.0";
+export const VERSION = "0.4.0";
 const MINOR = VERSION.split(".").slice(0, 2).join(".");
 export const GITHUB = "https://github.com/torclm/torclm";
 export const RELEASE = `https://github.com/torclm/torclm/releases/tag/v${VERSION}`;
@@ -12,7 +12,7 @@ export const DESIGN = "https://github.com/torclm/torclm/blob/main/docs/design.md
 export const TAGLINE = "Tokens On Rust and CUDA, for language models";
 export const BOOK = "TorcLM: Building an LLM Inference Engine in Rust for the DGX Spark";
 export const WHAT =
-  "TorcLM is an open-source inference engine in Rust and CUDA, written for the NVIDIA DGX Spark. Version 0.3 serves Qwen3 through the OpenAI API, with batching and a prefix cache, so a coding agent like OpenCode works against it from start to finish. Qwen3-8B also runs from its FP8 checkpoints, about 1.8 times as fast in decode.";
+  "TorcLM is an open-source inference engine in Rust and CUDA, written for the NVIDIA DGX Spark. Version 0.4 serves Qwen3 through the OpenAI API, with batching and a prefix cache, so a coding agent like OpenCode works against it from start to finish. Qwen3-8B also runs from its FP8 checkpoints, about 1.8 times as fast in decode, with an FP8 KV cache that holds twice the context in the same memory.";
 
 export const STEPS = [
   { title: "Pull the image", cmd: `$ docker pull ${IMAGE}:${VERSION}`, note: "The release's binary and nothing else, with signed provenance and an SBOM." },
@@ -34,16 +34,16 @@ export const SERVES: { k: string; v: string; code?: string }[] = [
   { k: "API", v: "OpenAI Chat Completions, streamed or not. Tool calls and reasoning come back in their own fields." },
   { k: "SERVING", v: "Up to 8 requests at once, with continuous batching, chunked prefill and a paged KV cache." },
   { k: "PREFIX CACHE", v: "On by default: an agent's long prompt is read once, not at every turn." },
-  { k: "CONTEXT", v: "40,960 tokens; up to 131,072 with YaRN, on request." },
-  { k: "WEIGHTS", v: "BF16, or FP8 for Qwen3-8B from Qwen/Qwen3-8B-FP8 and nvidia/Qwen3-8B-FP8, as published. An FP8 run gives, bit for bit, the logits of the checkpoint's dequantized BF16 copy; activations and the KV cache stay BF16." },
-  { k: "PRECISION", v: "Prompt attention rounds its weights to BF16, held to references made with the same rounding. --exact keeps 0.1.0's FP32 attention.", code: "--exact" },
+  { k: "CONTEXT", v: "40,960 tokens; up to 131,072 with YaRN, on request. The default KV pool holds 254,192 tokens with an FP8 cache, 131,072 with a BF16 one." },
+  { k: "WEIGHTS", v: "BF16, or FP8 for Qwen3-8B from Qwen/Qwen3-8B-FP8 and nvidia/Qwen3-8B-FP8, as published. With `--exact`, an FP8 run gives, bit for bit, the logits of the checkpoint's dequantized BF16 copy." },
+  { k: "PRECISION", v: "Prompt attention rounds its weights to BF16, held to references made with the same rounding. On the FP8 checkpoints the KV cache is FP8 too, and prompts multiply FP8 activations (W8A8; NVIDIA's keeps qkv on BF16 activations), each held to its own references. The BF16 checkpoint stays BF16; --kv-cache-dtype fp8 is an opt-in there. --exact keeps 0.1.0's FP32 attention and BF16 everywhere else.", code: "--exact" },
   { k: "SAMPLING", v: "Temperature, top-k, top-p, presence and frequency penalties, and a seed. With --reproducible, the same reply bit for bit.", code: "--reproducible" },
-  { k: "NOT YET", v: "The Responses and Anthropic Messages APIs (M6). Grammars (M6). An FP8 KV cache (0.4.0), CUDA graphs with overlapped scheduling (0.5.0) and NVFP4 weights (0.6.0)." },
+  { k: "NOT YET", v: "The Responses and Anthropic Messages APIs (M6). Grammars (M6). CUDA graphs with overlapped scheduling (0.5.0) and NVFP4 weights (0.6.0)." },
 ];
 
 export const MODELS_NOW = [
   { name: "Qwen3-8B", state: "Checked against transformers", note: "The reference model: tuned and measured; about 36 GB at the server's defaults." },
-  { name: "Qwen3-8B-FP8, Qwen's and NVIDIA's", state: "Checked against transformers", note: "Each against references made from its own dequantized BF16 copy, alone and batched. 9.44 GB of weights instead of 16.38. One batching line on NVIDIA's is a known, diagnosed exception." },
+  { name: "Qwen3-8B-FP8, Qwen's and NVIDIA's", state: "Checked against transformers", note: "Each against its own references, alone and batched. 9.44 GB of weights instead of 16.38, and a KV cache that holds 254,192 tokens in 18 GiB. One prompt on Qwen's keeps a diagnosed exception." },
   { name: "Qwen3-4B", state: "Checked against transformers", note: "Under its own tolerances. Under --exact, the comparison and its batching check pass." },
   { name: "Qwen3 0.6B, 1.7B, 4B-Instruct-2507, 14B, 32B", state: "Runs", note: "They load, answer and call tools; not compared with a reference yet." },
 ];
@@ -54,12 +54,12 @@ export const MODELS_NEXT = [
 ];
 
 export const FIGURES = [
-  { v: "26.47", unit: "tokens/s", what: "One request, short prompt, FP8 weights. BF16: 14.55." },
-  { v: "95.3", unit: "tokens/s", what: "Four requests at 1K context, in total, FP8 weights. BF16: 55.0." },
-  { v: "9.44", unit: "GB", what: "Weights in memory with FP8. BF16: 16.38 GB. With the KV pool sized from what is left, about 47,000 more tokens fit." },
+  { v: "0.707", unit: "s", what: "To the first token of a 4,000-token prompt, FP8 checkpoint, with the new defaults. NVIDIA's: 0.740 s. In 0.3.0: 1.00 s." },
+  { v: "18.6", unit: "tokens/s", what: "One request decoding at a 32,000-token context. With nothing turned on, as in 0.3.0: 16.0." },
+  { v: "254,192", unit: "tokens", what: "In the default 18 GiB KV pool, with the FP8 cache. With the cache in BF16: 131,072." },
 ];
 export const FIGURES_NOTE =
-  "DGX Spark, Qwen3-8B, torclm bench on 11 December 2026, median of 5 runs. FP8 is Qwen/Qwen3-8B-FP8 (nvidia/Qwen3-8B-FP8 within 0.5 %), BF16 the same build the same evening. Decode measured on the engine core. Prompts take about 2 % longer with FP8 weights. Two kernel targets were missed: see the README.";
+  "DGX Spark, Qwen3-8B, torclm bench on 17 December 2026, CI idle and nothing else on the GPU, A-B-B-A against the 0.3.0 binary, Qwen/Qwen3-8B-FP8 and nvidia/Qwen3-8B-FP8. The first token of a 32,000-token prompt: 13.6 s in 0.3.0, 11.5 s on Qwen's, 11.7 s on NVIDIA's. One request after a short prompt decodes at 25.8 tokens/s, as before. Missed: with both options on, NVIDIA's 32K first token is 13.8 % sooner, not 15 %, and two kernel targets: see the README.";
 
 export type State = "done" | "released" | "next" | "planned";
 export const MILESTONES: { id: string; name: string; state: State; label?: string }[] = [
@@ -67,7 +67,7 @@ export const MILESTONES: { id: string; name: string; state: State; label?: strin
   { id: "M1", name: "Public repository and foundations", state: "done" },
   { id: "M2", name: "Qwen3-8B, correct", state: "done" },
   { id: "M3", name: "Serving: the first release", state: "done", label: "Done: 0.1.0" },
-  { id: "M4", name: "Qwen3-8B, fast", state: "released", label: `M4b released: ${VERSION}` },
+  { id: "M4", name: "Qwen3-8B, fast", state: "released", label: `FP8 KV cache released: ${VERSION}` },
   { id: "M5", name: "Qwen3.8-27B", state: "planned" },
   { id: "M6", name: "Drafters and the agent APIs", state: "planned" },
   { id: "M7", name: "Inkling 2 Mini", state: "planned" },
@@ -108,12 +108,14 @@ export const OPTIONS: { name: string; def: string; what: string }[] = [
   { name: "`--max-num-batched-tokens`", def: "`2048`", what: "Rows one step computes at most." },
   { name: "`--long-prefill-token-threshold`", def: "`512`", what: "Rows of a prompt chunk while another request runs. A prompt alone is not cut." },
   { name: "`--reproducible`", def: "off", what: "The same reply, bit for bit, whatever runs beside it. Costs 18 to 21 % of one request's decode speed (measured on 0.1.0)." },
-  { name: "`--exact`", def: "off", what: "Every lossy precision choice off: prompt attention keeps its weights in FP32 (`attention_p=f32`), as in 0.1.0. Independent of `--reproducible`." },
+  { name: "`--exact`", def: "off", what: "Every lossy precision choice off: prompt attention keeps its weights in FP32 (`attention_p=f32`), as in 0.1.0, and the KV cache and the activations stay BF16. Independent of `--reproducible`. Refused together with `--kv-cache-dtype fp8` or `--gemm-a fp8`." },
+  { name: "`--kv-cache-dtype`", def: "`auto`", what: "The KV cache's type: `auto`, `bf16` or `fp8`. `auto` gives FP8 to the FP8 checkpoints and BF16 to the BF16 one, where `fp8` is an opt-in." },
+  { name: "`--gemm-a`", def: "`auto`", what: "The activations a prompt's GEMM multiplies FP8 weights with: `auto`, `bf16`, `fp8` or `fp8:keep=<projection>` (`qkv`, `o`, `gate_up` or `down`, kept on BF16). `auto` follows the weight format; `fp8` needs FP8 weights. Decode batches of up to 16 rows keep BF16 activations." },
   { name: "`--enable-prefix-caching`, `--no-enable-prefix-caching`", def: "on", what: "The prefix cache: a conversation's earlier prompt is read once, not at every turn." },
   { name: "`--log-level`", def: "`info`", what: "One line per request on standard error; never a prompt, a reply or a key." },
 ];
 export const OPTIONS_NOTE =
-  "The names are vLLM's where the meaning is the same, so a command written for `vllm serve` reads the same way. A few vLLM options are accepted with no effect, so a pasted command still starts, and one start-up line says so: `--enable-auto-tool-choice`, `--tool-call-parser hermes`, `--reasoning-parser qwen3`, `--trust-remote-code`, and, at the value TorcLM already uses and no other, `--dtype auto|bfloat16`, `--tensor-parallel-size 1`, `--kv-cache-dtype auto`, `--block-size 16`, `--enable-chunked-prefill`, `--enforce-eager`. Any other option is refused.";
+  "The names are vLLM's where the meaning is the same, so a command written for `vllm serve` reads the same way. A few vLLM options are accepted with no effect, so a pasted command still starts, and one start-up line says so: `--enable-auto-tool-choice`, `--tool-call-parser hermes`, `--reasoning-parser qwen3`, `--trust-remote-code`, and, at the value TorcLM already uses and no other, `--dtype auto|bfloat16`, `--tensor-parallel-size 1`, `--block-size 16`, `--enable-chunked-prefill`, `--enforce-eager`. Any other option is refused.";
 
 export const EXAMPLES: { id: string; title: string; text: string; cmd: string; after?: string }[] = [
   {
@@ -165,12 +167,12 @@ $ docker run --rm --gpus all \\
       },
       "max_position_embeddings": 131072
     }'`,
-    after: "Fit the factor to the length you need: 2.0 serves 65,536 tokens, with `--max-model-len 65536` and `max_position_embeddings` set to 65536 or left out. One request of 131,072 tokens fills the default 18 GiB pool, so a second one waits. A long prompt the cache has not seen takes about 13 s at 32,000 tokens and about 2 minutes at 120,000 (45 s and 9 minutes in 0.1.0); the next turn, from the cache, takes seconds.",
+    after: "Fit the factor to the length you need: 2.0 serves 65,536 tokens, with `--max-model-len 65536` and `max_position_embeddings` set to 65536 or left out. With a BF16 cache, one request of 131,072 tokens fills the default 18 GiB pool, so a second one waits; the FP8 cache's pool holds 254,192 tokens. A long prompt the cache has not seen takes about 13 s at 32,000 tokens and about 2 minutes at 120,000 (45 s and 9 minutes in 0.1.0); the next turn, from the cache, takes seconds.",
   },
   {
     id: "pool",
     title: "A smaller KV pool",
-    text: "The pool is a fixed 18 GiB by default, so most of the Spark's shared memory stays with the system. For Qwen3-8B at 40,960 tokens, 6 GiB still holds one full request: 43,680 tokens, and about 23 GB in all instead of about 36 GB.",
+    text: "The pool is a fixed 18 GiB by default, so most of the Spark's shared memory stays with the system. For Qwen3-8B at 40,960 tokens, 6 GiB of BF16 cache still holds one full request: 43,680 tokens, and about 23 GB in all instead of about 36 GB.",
     cmd: `$ torclm serve --model Qwen/Qwen3-8B --kv-cache-memory-bytes 6Gi`,
     after: "The pool must hold one request of `--max-model-len`, or the start is refused with both numbers. Before loading anything, the server checks that weights, pool and workspace fit, and names every figure if they do not.",
   },
@@ -185,16 +187,23 @@ $ docker run --rm --gpus all \\
   {
     id: "fp8",
     title: "FP8 weights",
-    text: "Qwen3-8B's two FP8 checkpoints are served as published, with no conversion step: `Qwen/Qwen3-8B-FP8` (one scale per 128 × 128 block) and `nvidia/Qwen3-8B-FP8` (one scale per matrix). The weights stay in FP8 in memory and each is turned back into BF16 inside the kernel, as the references do it, so a reply is, bit for bit, the one the checkpoint's dequantized BF16 copy would give.",
+    text: "Qwen3-8B's two FP8 checkpoints are served as published, with no conversion step: `Qwen/Qwen3-8B-FP8` (one scale per 128 × 128 block) and `nvidia/Qwen3-8B-FP8` (one scale per matrix). The weights stay in FP8 in memory and each is turned back into BF16 inside the kernel, as the references do it. With `--exact`, a reply is, bit for bit, the one the checkpoint's dequantized BF16 copy would give.",
     cmd: `$ torclm serve --model Qwen/Qwen3-8B-FP8`,
-    after: "Start-up prints the format, `weights fp8 e4m3, 128x128 block scales` or `per-tensor scales`. The activations and the KV cache stay BF16, and `--kv-cache-dtype fp8` is refused (an FP8 KV cache is planned for 0.4.0). The KV pool is a fixed 18 GiB by default; size it with `--gpu-memory-utilization` to turn the 7 GB the weights free into cache. Offline, a snapshot fetched by commit needs the same `--revision`. Every other option works as for BF16.",
+    after: "Start-up prints the format, `weights fp8 e4m3, 128x128 block scales` or `per-tensor scales`. Since 0.4.0 the KV cache and the prompts' activations are FP8 too, as the next example shows. The KV pool is a fixed 18 GiB by default; size it with `--gpu-memory-utilization` to turn the 7 GB the weights free into cache. Offline, a snapshot fetched by commit needs the same `--revision`. Every other option works as for BF16.",
+  },
+  {
+    id: "fp8-kv",
+    title: "FP8 KV cache and FP8 activations",
+    text: "On an FP8 checkpoint, `auto` turns both on: the KV cache is stored in FP8, with a scale per position and KV head, and a prompt multiplies FP8 activations by the FP8 weights (W8A8). Qwen's checkpoint takes every projection in FP8; NVIDIA's keeps `qkv` on BF16 activations, the one choice that passed its references. The BF16 checkpoint stays BF16. Decode keeps BF16 activations.",
+    cmd: `$ torclm serve --model nvidia/Qwen3-8B-FP8`,
+    after: "Start-up says what `auto` chose, here `auto chose kv=fp8 gemm_a=fp8-except-qkv`, then names the pool: `kv cache fp8 e4m3, an FP32 scale per position and KV head: 76,032 bytes a token`, against 147,456 in BF16, so the default 18 GiB pool holds 254,192 tokens instead of 131,072. Each option is a lossy mode with its own references. To turn them off, `--kv-cache-dtype bf16 --gemm-a bf16`, or `--exact`: the results are then 0.3.0's, line for line, at 0.3.0's speed. On the BF16 checkpoint, `--kv-cache-dtype fp8` is an opt-in, with one failing prompt stated in the README.",
   },
   {
     id: "exact",
     title: "Exact precision",
     text: "By default, a prompt's attention runs on the tensor cores with its weights rounded to BF16, as FlashAttention does, and the answers are held to references made with the same rounding. Replies can differ from 0.1.0's in their last bits. `--exact` turns every lossy choice off and keeps 0.1.0's FP32 attention and its references.",
     cmd: `$ torclm serve --model Qwen/Qwen3-8B --exact`,
-    after: "Start-up prints the configuration: `precision attention_p=bf16` by default, `attention_p=f32` under `--exact`. `chat` and `bench` take it too. Long prompts then take 0.1.0's time: about 9 minutes for 120,000 tokens instead of 2.",
+    after: "Start-up prints the configuration: `precision attention_p=bf16 kv=bf16 gemm_a=bf16` by default on BF16 weights, `attention_p=f32 kv=bf16 gemm_a=bf16` under `--exact`. `chat` and `bench` take it too. Long prompts then take 0.1.0's time: about 9 minutes for 120,000 tokens instead of 2.",
   },
   {
     id: "bench",
