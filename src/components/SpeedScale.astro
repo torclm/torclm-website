@@ -44,4 +44,4 @@ const c = (ms: number) => 20 + ms * 4;
   <rect class="s-was" x={c(bf16) - 5} y="103" width="10" height="10" transform={`rotate(45 ${c(bf16)} 108)`} />
   <text class="s-label s-plain" x={c(bf16)} y="138" text-anchor="middle">BF16 ~69</text>
 </svg>
-<p class="scale-note">Milliseconds per token, Qwen3-8B, one request. A floor is the time to read the weights at the memory's streaming ceiling: 15.1 GB a token in BF16, about 8.2 GB with FP8 weights. With FP8, TorcLM ran at 88 % of that ceiling in 0.3.0; 0.4.0's short decode is within 1 % of it.</p>
+<p class="scale-note">Milliseconds per token, Qwen3-8B, one request. A floor is the time to read the weights at the memory's streaming ceiling: 15.1 GB a token in BF16, about 8.2 GB with FP8 weights. With FP8, TorcLM ran at 88 % of that ceiling in 0.3.0; 0.4.0 decodes a short prompt within 1 % of 0.3.0 measured the same day (25.8 against 26.0 tokens/s).</p>
