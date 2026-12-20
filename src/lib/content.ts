@@ -1,6 +1,6 @@
 // Every fact on the page, in one place. Sources: the engine's README, CHANGELOG, release notes and docs/roadmap.md
 // (github.com/torclm/torclm). Speed figures are the README's; keep them in step with it.
-export const VERSION = "0.4.0";
+export const VERSION = "0.5.0";
 const MINOR = VERSION.split(".").slice(0, 2).join(".");
 export const GITHUB = "https://github.com/torclm/torclm";
 export const RELEASE = `https://github.com/torclm/torclm/releases/tag/v${VERSION}`;
@@ -12,7 +12,7 @@ export const DESIGN = "https://github.com/torclm/torclm/blob/main/docs/design.md
 export const TAGLINE = "Tokens On Rust and CUDA, for language models";
 export const BOOK = "TorcLM: Building an LLM Inference Engine in Rust for the DGX Spark";
 export const WHAT =
-  "TorcLM is an open-source inference engine in Rust and CUDA, written for the NVIDIA DGX Spark. Version 0.4 serves Qwen3 through the OpenAI API, with batching and a prefix cache, so a coding agent like OpenCode works against it from start to finish. Qwen3-8B also runs from its FP8 checkpoints, about 1.8 times as fast in decode, with an FP8 KV cache that holds twice the context in the same memory.";
+  "TorcLM is an open-source inference engine in Rust and CUDA, written for the NVIDIA DGX Spark. Version 0.5 serves Qwen3 through the OpenAI API, with batching and a prefix cache, so a coding agent like OpenCode works against it from start to finish. Qwen3-8B also runs from its FP8 checkpoints, about 1.8 times as fast in decode, with an FP8 KV cache that holds twice the context in the same memory. Decode steps replay CUDA graphs and launch their kernels with programmatic dependent launch, with the same answers bit for bit.";
 
 export const STEPS = [
   { title: "Pull the image", cmd: `$ docker pull ${IMAGE}:${VERSION}`, note: "The release's binary and nothing else, with signed provenance and an SBOM." },
@@ -38,7 +38,7 @@ export const SERVES: { k: string; v: string; code?: string }[] = [
   { k: "WEIGHTS", v: "BF16, or FP8 for Qwen3-8B from Qwen/Qwen3-8B-FP8 and nvidia/Qwen3-8B-FP8, as published. With `--exact`, an FP8 run gives, bit for bit, the logits of the checkpoint's dequantized BF16 copy." },
   { k: "PRECISION", v: "Prompt attention rounds its weights to BF16, held to references made with the same rounding. On the FP8 checkpoints the KV cache is FP8 too, and prompts multiply FP8 activations (W8A8; NVIDIA's keeps qkv on BF16 activations), each held to its own references. The BF16 checkpoint stays BF16; --kv-cache-dtype fp8 is an opt-in there. --exact keeps 0.1.0's FP32 attention and BF16 everywhere else.", code: "--exact" },
   { k: "SAMPLING", v: "Temperature, top-k, top-p, presence and frequency penalties, and a seed. With --reproducible, the same reply bit for bit.", code: "--reproducible" },
-  { k: "NOT YET", v: "The Responses and Anthropic Messages APIs (M6). Grammars (M6). CUDA graphs with overlapped scheduling (0.5.0) and NVFP4 weights (0.6.0)." },
+  { k: "NOT YET", v: "The Responses and Anthropic Messages APIs (M6). Grammars (M6). NVFP4 weights (0.6.0). Overlapped scheduling, which waits for a sampler on the GPU." },
 ];
 
 export const MODELS_NOW = [
@@ -54,12 +54,12 @@ export const MODELS_NEXT = [
 ];
 
 export const FIGURES = [
-  { v: "0.707", unit: "s", what: "To the first token of a 4,000-token prompt, FP8 checkpoint, with the new defaults. NVIDIA's: 0.740 s. In 0.3.0: 1.00 s." },
-  { v: "18.6", unit: "tokens/s", what: "One request decoding at a 32,000-token context. With nothing turned on, as in 0.3.0: 16.0." },
-  { v: "254,192", unit: "tokens", what: "In the default 18 GiB KV pool, with the FP8 cache. With the cache in BF16: 131,072." },
+  { v: "26.8", unit: "tokens/s", what: "One request decoding after a short prompt, FP8 checkpoint. In 0.4.0: 26.0 to 26.1." },
+  { v: "19.2", unit: "tokens/s", what: "One request decoding at a 32,000-token context. In 0.4.0: 18.8." },
+  { v: "140.3", unit: "tokens/s", what: "Eight requests decoding at a 4,000-token context, in total. In 0.4.0: 137.8 to 138.0." },
 ];
 export const FIGURES_NOTE =
-  "DGX Spark, Qwen3-8B, torclm bench on 17 December 2026, CI idle and nothing else on the GPU, A-B-B-A against the 0.3.0 binary, Qwen/Qwen3-8B-FP8 and nvidia/Qwen3-8B-FP8. The first token of a 32,000-token prompt: 13.6 s in 0.3.0, 11.5 s on Qwen's, 11.7 s on NVIDIA's. One request after a short prompt decodes at 25.8 tokens/s, as before. Missed: with both options on, NVIDIA's 32K first token is 13.8 % sooner, not 15 %, and two kernel targets: see the README.";
+  "DGX Spark, Qwen3-8B, torclm bench on 19 and 20 December 2026, CI idle and nothing else on the GPU, A-B-B-A against the 0.4.0 binary, Qwen/Qwen3-8B-FP8 and nvidia/Qwen3-8B-FP8 at their defaults, CUDA graphs and PDL on. First tokens are unchanged. BF16 decodes 1.1 to 1.5 % faster. Slower: four requests at a 1,000-token context, 1.1 to 1.2 % below 0.4.0. Missed: the targets for four and eight requests, which counted a parallel sampler that was left out. See the README.";
 
 export type State = "done" | "released" | "next" | "planned";
 export const MILESTONES: { id: string; name: string; state: State; label?: string }[] = [
@@ -67,7 +67,7 @@ export const MILESTONES: { id: string; name: string; state: State; label?: strin
   { id: "M1", name: "Public repository and foundations", state: "done" },
   { id: "M2", name: "Qwen3-8B, correct", state: "done" },
   { id: "M3", name: "Serving: the first release", state: "done", label: "Done: 0.1.0" },
-  { id: "M4", name: "Qwen3-8B, fast", state: "released", label: `FP8 KV cache released: ${VERSION}` },
+  { id: "M4", name: "Qwen3-8B, fast", state: "released", label: `CUDA graphs released: ${VERSION}` },
   { id: "M5", name: "Qwen3.8-27B", state: "planned" },
   { id: "M6", name: "Drafters and the agent APIs", state: "planned" },
   { id: "M7", name: "Inkling 2 Mini", state: "planned" },
@@ -111,11 +111,13 @@ export const OPTIONS: { name: string; def: string; what: string }[] = [
   { name: "`--exact`", def: "off", what: "Every lossy precision choice off: prompt attention keeps its weights in FP32 (`attention_p=f32`), as in 0.1.0, and the KV cache and the activations stay BF16. Independent of `--reproducible`. Refused together with `--kv-cache-dtype fp8` or `--gemm-a fp8`." },
   { name: "`--kv-cache-dtype`", def: "`auto`", what: "The KV cache's type: `auto`, `bf16` or `fp8`. `auto` gives FP8 to the FP8 checkpoints and BF16 to the BF16 one, where `fp8` is an opt-in." },
   { name: "`--gemm-a`", def: "`auto`", what: "The activations a prompt's GEMM multiplies FP8 weights with: `auto`, `bf16`, `fp8` or `fp8:keep=<projection>` (`qkv`, `o`, `gate_up` or `down`, kept on BF16). `auto` follows the weight format; `fp8` needs FP8 weights. Decode batches of up to 16 rows keep BF16 activations." },
+  { name: "`--enforce-eager`", def: "off", what: "Launch each decode step's kernels one by one instead of replaying a CUDA graph of the step. The answers are the same, bit for bit." },
+  { name: "`--no-pdl`", def: "off", what: "Launch the decode kernels without programmatic dependent launch, each after the one before has finished. The answers are the same, bit for bit." },
   { name: "`--enable-prefix-caching`, `--no-enable-prefix-caching`", def: "on", what: "The prefix cache: a conversation's earlier prompt is read once, not at every turn." },
   { name: "`--log-level`", def: "`info`", what: "One line per request on standard error; never a prompt, a reply or a key." },
 ];
 export const OPTIONS_NOTE =
-  "The names are vLLM's where the meaning is the same, so a command written for `vllm serve` reads the same way. A few vLLM options are accepted with no effect, so a pasted command still starts, and one start-up line says so: `--enable-auto-tool-choice`, `--tool-call-parser hermes`, `--reasoning-parser qwen3`, `--trust-remote-code`, and, at the value TorcLM already uses and no other, `--dtype auto|bfloat16`, `--tensor-parallel-size 1`, `--block-size 16`, `--enable-chunked-prefill`, `--enforce-eager`. Any other option is refused.";
+  "The names are vLLM's where the meaning is the same, so a command written for `vllm serve` reads the same way. A few vLLM options are accepted with no effect, so a pasted command still starts, and one start-up line says so: `--enable-auto-tool-choice`, `--tool-call-parser hermes`, `--reasoning-parser qwen3`, `--trust-remote-code`, and, at the value TorcLM already uses and no other, `--dtype auto|bfloat16`, `--tensor-parallel-size 1`, `--block-size 16`, `--enable-chunked-prefill`, `--async-scheduling` and `--no-async-scheduling` (there is no overlapped loop). Any other option is refused.";
 
 export const EXAMPLES: { id: string; title: string; text: string; cmd: string; after?: string }[] = [
   {
