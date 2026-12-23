@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
-import { BENCH_DOC, MODELS, ROWS, SOURCES, VLLM_DOC, VLLM_SHARED_PREFIX_ROWS, bestOf, checkBenchSources, lowerIsBetter, sourcesOf, type Column } from "../lib/benchmarks";
+import { BENCH_DOC, MODELS, ROWS, SOURCES, VLLM_DOC, bestOf, checkBenchSources, lowerIsBetter, sourcesOf, type Column } from "../lib/benchmarks";
 import { VERSION } from "../lib/content";
 
 // Fails the build if any figure lacks a source.
@@ -78,7 +78,7 @@ const parts = (t: string) => t.split("`").map((p, i) => ({ code: i % 2 === 1, p 
                           <td class:list={[{ "bench-best": b, "bench-vllm": i === t.columns.length }]}>
                             {x ? (
                               <a class="speed-fig" href={SOURCES[x.src].url} title={SOURCES[x.src].label} aria-label={`${engine(i)} ${c.head}: ${x.v} ${r.unit}${b ? ", best in this row" : ""}`}>
-                                {b && <span class="bench-mark" aria-hidden="true">◆</span>}{x.v}<sup>{n[x.src]}</sup>{i === t.columns.length && VLLM_SHARED_PREFIX_ROWS.includes(r.id) && <sup class="bench-dag" title="See the vLLM note below the table">†</sup>}
+                                {b && <span class="bench-mark" aria-hidden="true">◆</span>}{x.v}<sup>{n[x.src]}</sup>{i === t.columns.length && x.shared && <sup class="bench-dag" title="See the vLLM note below the table">†</sup>}
                               </a>
                             ) : <span class="speed-nm">not measured</span>}
                           </td>
