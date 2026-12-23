@@ -283,7 +283,7 @@ html[data-weights] .cmd-switchable .cmd-copy { top: 49px; }
 .closing { align-items: flex-start; gap: 24px; }
 .closing-text { max-width: 36em; font-size: 18px; }
 
-/* Speed page (/speed/) */
+/* Benchmarks page (/benchmarks/) */
 .speed-caveat { max-width: 46em; font-size: 16px; line-height: 1.6; }
 .speed-title { display: flex; flex-direction: column; gap: 10px; }
 .speed-ckpt { font-size: 14px; color: var(--text2); }

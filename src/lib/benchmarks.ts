@@ -1,9 +1,11 @@
-// The speed page (/speed/): every figure, with its source. Nothing here is measured for the site: each number is copied
+// The benchmarks page (/benchmarks/): every figure, with its source. Nothing here is measured for the site: each number is copied
 // from a document published with a release (the engine's CHANGELOG, README or docs/bench.md at that release's tag) or
 // from a published article, and `src` names it. A line with no published figure is `null` and reads "not measured".
-// `checkSpeedSources()` runs at build time and fails the build if a figure has no source.
+// `checkBenchSources()` runs at build time and fails the build if a figure has no source.
 
 const ENGINE = "https://github.com/torclm/torclm/blob";
+// The engine's docs after 0.6.0: the 4K lines of 0.6.0's receipts and vLLM on NVFP4, published after the tag.
+const DOCS_AFTER_060 = "4361832f2d6a1e90b00c6a51b87d49596fed2b1f";
 
 export interface Source {
   /** What the reader sees in the source list. */
@@ -21,9 +23,10 @@ export const SOURCES = {
   b050: { label: "docs/bench.md at v0.5.0, “Graphs and PDL: receipts of 0.5.0's code” (20 December 2026)", url: `${ENGINE}/v0.5.0/docs/bench.md#graphs-and-pdl-receipts-of-050s-code`, at: "v0.5.0" },
   b060: { label: "docs/bench.md at v0.6.0, “NVFP4 weights: receipts of 0.6.0's code” (23 December 2026)", url: `${ENGINE}/v0.6.0/docs/bench.md#nvfp4-weights-receipts-of-060s-code`, at: "v0.6.0" },
   r060: { label: "README.md at v0.6.0, “Speed” (22 and 23 December 2026)", url: `${ENGINE}/v0.6.0/README.md#speed`, at: "v0.6.0" },
+  b060m: { label: "docs/bench.md after v0.6.0, “Nothing slower on BF16 and FP8: 0.6.0 against v0.5.0” (23 December 2026)", url: `${ENGINE}/${DOCS_AFTER_060}/docs/bench.md#nvfp4-weights-receipts-of-060s-code`, at: DOCS_AFTER_060 },
   vbf16: { label: "docs/bench.md at v0.6.0, “vLLM on the same machine”, BF16 (8 December 2026)", url: `${ENGINE}/v0.6.0/docs/bench.md#bf16-m4a-8-december-2026`, at: "v0.6.0" },
   vfp8: { label: "docs/bench.md at v0.6.0, “vLLM on the same machine”, FP8 KV cache and FP8 activations (17 December 2026)", url: `${ENGINE}/v0.6.0/docs/bench.md#fp8-kv-cache-and-fp8-activations-040-17-december-2026`, at: "v0.6.0" },
-  vnvfp4: { label: "The Serving Stack, “Introducing TorcLM v0.6.0”, “vLLM on the same machine” (23 December 2026)", url: "https://theservingstack.com/nvfp4-weights-four-bits-a-weight#vllm-on-the-same-machine", at: "2026-12-23" },
+  vnvfp4: { label: "docs/bench.md after v0.6.0, “vLLM on the same machine”, NVFP4 weights (23 December 2026)", url: `${ENGINE}/${DOCS_AFTER_060}/docs/bench.md#nvfp4-weights-060-23-december-2026`, at: DOCS_AFTER_060 },
 } satisfies Record<string, Source>;
 export type SourceId = keyof typeof SOURCES;
 
@@ -70,16 +73,16 @@ const nm = null;
 const D = { "0.1.0": "6 Dec 2026", "0.2.0": "8 Dec 2026", "0.3.0": "12 Dec 2026", "0.4.0": "18 Dec 2026", "0.5.0": "20 Dec 2026", "0.6.0": "23 Dec 2026" };
 
 const BF16_060: Record<RowId, Cell> = {
-  ttft4k: f("0.981", "b060"), ttft32k: f("13.54", "b060"), b1short: f("14.63", "b060"), b1_4k: nm, b1_32k: f("10.87", "b060"),
-  b4_1k: f("55.63", "b060"), b4_4k: nm, b8_1k: f("105.24", "b060"), b8_4k: f("85.9", "r060"),
+  ttft4k: f("0.981", "b060"), ttft32k: f("13.54", "b060"), b1short: f("14.63", "b060"), b1_4k: f("14.13", "b060m"), b1_32k: f("10.87", "b060"),
+  b4_1k: f("55.63", "b060"), b4_4k: f("49.54", "b060m"), b8_1k: f("105.24", "b060"), b8_4k: f("85.9", "r060"),
 };
 const QWEN_FP8_060: Record<RowId, Cell> = {
-  ttft4k: f("0.722", "b060"), ttft32k: f("11.56", "b060"), b1short: f("26.81", "b060"), b1_4k: nm, b1_32k: f("19.22", "b060"),
+  ttft4k: f("0.722", "b060"), ttft32k: f("11.56", "b060"), b1short: f("26.81", "b060"), b1_4k: f("25.37", "b060m"), b1_32k: f("19.22", "b060"),
   b4_1k: f("94.86", "b060"), b4_4k: f("86.1", "b060"), b8_1k: f("169.11", "b060"), b8_4k: f("140.7", "b060"),
 };
 const NVIDIA_FP8_060: Record<RowId, Cell> = {
-  ttft4k: f("0.74–0.76", "r060"), ttft32k: f("11.83", "b060"), b1short: f("26.79", "b060"), b1_4k: nm, b1_32k: f("19.22", "b060"),
-  b4_1k: f("95.10", "b060"), b4_4k: nm, b8_1k: f("169.13", "b060"), b8_4k: f("140.2", "r060"),
+  ttft4k: f("0.74–0.76", "r060"), ttft32k: f("11.83", "b060"), b1short: f("26.79", "b060"), b1_4k: f("25.40", "b060m"), b1_32k: f("19.22", "b060"),
+  b4_1k: f("95.10", "b060"), b4_4k: f("86.22", "b060m"), b8_1k: f("169.13", "b060"), b8_4k: f("140.2", "r060"),
 };
 const W4A16_060: Record<RowId, Cell> = {
   ttft4k: f("1.141", "b060"), ttft32k: f("14.85", "b060"), b1short: f("38.87", "b060"), b1_4k: f("36.01", "b060"), b1_32k: f("24.62", "b060"),
@@ -186,7 +189,12 @@ export interface VllmComparison {
   columns: Column[];
 }
 
-const TORCLM_060 = (cells: Record<RowId, Cell>, head = "TorcLM 0.6.0"): Column => ({ head, date: D["0.6.0"], note: "Released; measured 22 and 23 December.", cells });
+const TORCLM_060 = (cells: Record<RowId, Cell>, head = "TorcLM 0.6.0"): Column => ({ head, date: D["0.6.0"], note: "The newest release; measured 22 and 23 December.", cells });
+/** A release's own receipts, from the day vLLM was measured beside it. */
+const sameDay = (rel: string, table: string, day: string): Column => {
+  const c = RELEASES.find((t) => t.id === table)!.columns.find((x) => x.head === rel)!;
+  return { head: `TorcLM ${rel}`, date: day, note: `Its receipts, measured on ${day}, the day vLLM was measured.`, cells: c.cells };
+};
 
 /** Against vLLM, per format, with the newest vLLM figures published for it. */
 export const VLLM: VllmComparison[] = [
@@ -194,9 +202,10 @@ export const VLLM: VllmComparison[] = [
     id: "vllm-bf16",
     title: "BF16",
     checkpoint: "Qwen/Qwen3-8B",
-    differs: "vLLM 0.34.0, measured on 8 December 2026, with the settings of vLLM's DGX Spark article and its defaults (FlashAttention, CUDA graphs, prefix caching, torch.compile). Both engines compute in BF16. vLLM has not been measured on BF16 since, so this vLLM column is two weeks older than TorcLM's.",
-    reading: "vLLM reaches the first token sooner, by about 1.2 times at 4K and 1.3 times at 32K, and decodes batches faster, most with eight requests at 4K (105.8 against 85.9 tokens/s). TorcLM is a little faster for one request after a short prompt.",
+    differs: "vLLM 0.34.0, measured on 8 December 2026, with the settings of vLLM's DGX Spark article and its defaults (FlashAttention, CUDA graphs, prefix caching, torch.compile). Both engines compute in BF16, KV cache included. Beside it, TorcLM 0.2.0's receipts from the same day, and TorcLM 0.6.0, measured two weeks later.",
+    reading: "On the same day, vLLM reached the first token sooner than TorcLM 0.2.0, by about 1.1 times at 4K and 1.3 times at 32K, and decoded batches 5 to 9 % faster (eight requests at 1K: 112.0 against 103.0 tokens/s); TorcLM was a little faster for one request. 0.2.0 did not measure batches at 4K: against 0.6.0, eight requests at 4K are where vLLM leads most (105.8 against 85.9 tokens/s).",
     columns: [
+      sameDay("0.2.0", "bf16", "8 Dec 2026"),
       TORCLM_060(BF16_060),
       {
         head: "vLLM 0.34.0", date: "8 Dec 2026",
@@ -208,9 +217,10 @@ export const VLLM: VllmComparison[] = [
     id: "vllm-fp8-qwen",
     title: "FP8, Qwen's checkpoint",
     checkpoint: "Qwen/Qwen3-8B-FP8",
-    differs: "vLLM 0.35.0, measured on 17 December 2026 with --kv-cache-dtype fp8. Both engines keep the KV cache in FP8 and multiply prompts with FP8 activations, but with other scales, kernels and rounding points, so they do not compute the same numbers.",
-    reading: "vLLM reaches the first token sooner, by about 1.3 times at 4K and 1.5 times at 32K, and decodes eight requests faster, by up to a quarter at 4K (175.2 against 140.7 tokens/s). TorcLM is faster for one request, and a little ahead with four requests at 1K; at 4K, vLLM leads with four requests too.",
+    differs: "vLLM 0.35.0, measured on 17 December 2026 with --kv-cache-dtype fp8. Both engines keep the KV cache in FP8 (TorcLM's default on FP8 checkpoints since 0.4.0) and multiply prompts with FP8 activations, but with other scales, kernels and rounding points, so they do not compute the same numbers. Beside it, TorcLM 0.4.0's receipts from the same day, and TorcLM 0.6.0.",
+    reading: "On the same day, vLLM reached the first token sooner than TorcLM 0.4.0, by about 1.3 times at 4K and 1.5 times at 32K, and decoded eight requests faster, most at 4K (175.2 against 136.9 tokens/s; 140.7 in 0.6.0). TorcLM is faster for one request, and a little ahead with four requests at 1K; at 4K, vLLM leads with four requests too.",
     columns: [
+      sameDay("0.4.0", "fp8-qwen", "17 Dec 2026"),
       TORCLM_060(QWEN_FP8_060),
       {
         head: "vLLM 0.35.0", date: "17 Dec 2026",
@@ -222,9 +232,10 @@ export const VLLM: VllmComparison[] = [
     id: "vllm-fp8-nvidia",
     title: "FP8, NVIDIA's checkpoint",
     checkpoint: "nvidia/Qwen3-8B-FP8",
-    differs: "vLLM 0.35.0, measured on 17 December 2026 with --kv-cache-dtype fp8 and the checkpoint's static input scales; TorcLM computes its own scales, and keeps BF16 activations on the qkv projection.",
-    reading: "vLLM is ahead on almost every line: the first token 1.6 to 1.7 times sooner, eight requests at 4K a third faster (187.5 against 140.2 tokens/s), one request at 32K a few percent faster. TorcLM is ahead for one request after a short prompt.",
+    differs: "vLLM 0.35.0, measured on 17 December 2026 with --kv-cache-dtype fp8 and the checkpoint's static input scales; TorcLM computes its own scales, and keeps BF16 activations on the qkv projection. Both keep the KV cache in FP8. Beside it, TorcLM 0.4.0's receipts from the same day, and TorcLM 0.6.0.",
+    reading: "vLLM is ahead on almost every line: the first token 1.6 to 1.7 times sooner than TorcLM 0.4.0 on the same day, eight requests at 4K over a third faster (187.5 against 137.0 tokens/s; 140.2 in 0.6.0), one request at 32K a few percent faster. TorcLM is ahead for one request after a short prompt and at 4K.",
     columns: [
+      sameDay("0.4.0", "fp8-nvidia", "17 Dec 2026"),
       TORCLM_060(NVIDIA_FP8_060),
       {
         head: "vLLM 0.35.0", date: "17 Dec 2026",
@@ -236,14 +247,14 @@ export const VLLM: VllmComparison[] = [
     id: "vllm-nvfp4",
     title: "NVFP4",
     checkpoint: "nvidia/Qwen3-8B-NVFP4",
-    differs: "vLLM 0.35.0, measured on 23 December 2026. vLLM multiplies FP4 weights by FP4 activations, so it is closest to TorcLM's W4A4; TorcLM's default, W4A16, multiplies BF16 activations. Both keep the KV cache in FP8. These vLLM figures were published rounded, in an article.",
-    reading: "One request after a short prompt is level. Everywhere else vLLM is ahead: the first token about three times sooner at 4K than W4A16 (more than twice as soon as W4A4), one request at 4K 3 % faster, one request at 32K 12 % faster, and batches at 4K 1.6 times (four requests) and 2.1 times (eight) as fast. Batched decode and prompts are where TorcLM has the most ground to cover.",
+    differs: "vLLM 0.35.0, measured on 23 December 2026. vLLM multiplies FP4 weights by FP4 activations, so it is closest to TorcLM's W4A4; TorcLM's default, W4A16, multiplies BF16 activations. Both keep the KV cache in FP8: TorcLM's auto chooses an FP8 KV cache on FP8 and NVFP4 checkpoints (and a BF16 one on BF16 checkpoints, FP8 being opt-in there). TorcLM's figures are from the same days, 22 and 23 December.",
+    reading: "One request after a short prompt is level. Everywhere else vLLM is ahead: the first token about three times sooner at 4K than W4A16 (more than twice as soon as W4A4), one request at 4K 3 % faster, one request at 32K 12 % faster, and batches 1.5 times (four requests) and 1.8 times (eight) as fast at 1K, 1.6 and 2.1 times at 4K. Batched decode and prompts are where TorcLM has the most ground to cover.",
     columns: [
       TORCLM_060(W4A16_060, "TorcLM 0.6.0, W4A16"),
       TORCLM_060(W4A4_060, "TorcLM 0.6.0, W4A4"),
       {
         head: "vLLM 0.35.0", date: "23 Dec 2026",
-        cells: { ttft4k: f("0.36", "vnvfp4"), ttft32k: f("6.2", "vnvfp4"), b1short: f("39.0", "vnvfp4"), b1_4k: f("37.2", "vnvfp4"), b1_32k: f("27.5", "vnvfp4"), b4_1k: nm, b4_4k: f("156.9", "vnvfp4"), b8_1k: nm, b8_4k: f("298.0", "vnvfp4") },
+        cells: { ttft4k: f("0.363", "vnvfp4"), ttft32k: f("6.19", "vnvfp4"), b1short: f("39.0", "vnvfp4"), b1_4k: f("37.2", "vnvfp4"), b1_32k: f("27.5", "vnvfp4"), b4_1k: f("164.5", "vnvfp4"), b4_4k: f("156.9", "vnvfp4"), b8_1k: f("321.5", "vnvfp4"), b8_4k: f("298.0", "vnvfp4") },
       },
     ],
   },
@@ -260,18 +271,18 @@ export function sourcesOf(columns: Column[]): SourceId[] {
 }
 
 /** Fails the build if a figure has no source, an unknown one, or does not read as a published number. */
-export function checkSpeedSources(): number {
+export function checkBenchSources(): number {
   let n = 0;
   const tables: { id: string; columns: Column[] }[] = [...RELEASES, ...VLLM];
   for (const t of tables) {
     for (const c of t.columns) {
       for (const r of ROWS) {
-        if (!(r.id in c.cells)) throw new Error(`speed: ${t.id} ${c.head}: no cell for ${r.id}`);
+        if (!(r.id in c.cells)) throw new Error(`benchmarks: ${t.id} ${c.head}: no cell for ${r.id}`);
         const x = c.cells[r.id];
         if (x === null) continue;
         const s = (SOURCES as Record<string, Source>)[x.src];
-        if (!s || !s.url.startsWith("https://")) throw new Error(`speed: ${t.id} ${c.head} ${r.id}: figure ${x.v} has no source`);
-        if (!/^\d+(\.\d+)?(–\d+(\.\d+)?)?$/.test(x.v)) throw new Error(`speed: ${t.id} ${c.head} ${r.id}: "${x.v}" is not a figure as printed`);
+        if (!s || !s.url.startsWith("https://")) throw new Error(`benchmarks: ${t.id} ${c.head} ${r.id}: figure ${x.v} has no source`);
+        if (!/^\d+(\.\d+)?(–\d+(\.\d+)?)?$/.test(x.v)) throw new Error(`benchmarks: ${t.id} ${c.head} ${r.id}: "${x.v}" is not a figure as printed`);
         n++;
       }
     }

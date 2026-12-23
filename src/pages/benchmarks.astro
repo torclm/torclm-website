@@ -2,26 +2,26 @@
 import Base from "../layouts/Base.astro";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
-import { BENCH_DOC, RELEASES, ROWS, SOURCES, VLLM, VLLM_DOC, checkSpeedSources, sourcesOf, type Column } from "../lib/speed";
+import { BENCH_DOC, RELEASES, ROWS, SOURCES, VLLM, VLLM_DOC, checkBenchSources, sourcesOf, type Column } from "../lib/benchmarks";
 import { VERSION } from "../lib/content";
 
 // Fails the build if any figure lacks a source.
-checkSpeedSources();
+checkBenchSources();
 
 const num = (cols: Column[]) => Object.fromEntries(sourcesOf(cols).map((id, i) => [id, i + 1]));
 // Text between backticks becomes code.
 const parts = (t: string) => t.split("`").map((p, i) => ({ code: i % 2 === 1, p }));
 ---
 <Base
-  title="TorcLM · speed, release by release"
+  title="TorcLM · benchmarks, release by release"
   description="How fast each TorcLM release runs Qwen3-8B on a DGX Spark, in BF16, FP8 and NVFP4, and how vLLM compares on the same checkpoints. Every figure is one published with a release, with its source."
-  path="/speed/"
+  path="/benchmarks/"
 >
   <Nav />
   <main class="sheet">
     <header class="band docs-head" style="border-top: 0;">
-      <p class="eyebrow mono">Speed · 0.1.0 to {VERSION}</p>
-      <h1>Speed, release by release.</h1>
+      <p class="eyebrow mono">Benchmarks · 0.1.0 to {VERSION}</p>
+      <h1>Benchmarks, release by release.</h1>
       <p class="lede">How fast each release runs Qwen3-8B on a DGX Spark, per weight format, and how vLLM compares on the same checkpoints. Every figure here was published with a release or in an article, and links to its source; nothing was measured for this page.</p>
       <p class="muted speed-caveat">The older figures were measured on their own day, with the build and the driver of that day, so a small difference between two columns can come from the machine as much as from the release. Where a line was not published for a release, the cell says so.</p>
       <nav class="docs-toc mono" aria-label="On this page">
@@ -78,7 +78,7 @@ const parts = (t: string) => t.split("`").map((p, i) => ({ code: i % 2 === 1, p 
     <section id="vllm" class="band" aria-labelledby="vllm-title">
       <div class="band-head">
         <h2 id="vllm-title">Against vLLM.</h2>
-        <p class="muted">vLLM measured once a milestone on the same DGX Spark, with the same checkpoints and workloads, beside TorcLM's newest release. The newest vLLM figures published for each format are used. They are information, not a target.</p>
+        <p class="muted">vLLM measured once a milestone on the same DGX Spark, with the same checkpoints and workloads, on the day of that milestone's receipts. Each table sets the newest vLLM figures for a format beside TorcLM's figures from the same day, and beside TorcLM's newest release when that is a later one; every column carries its date. They are information, not a target.</p>
       </div>
       <div class="docs-stack">
         <p class="muted">Read them with three differences in mind. vLLM is timed over HTTP, streaming from its OpenAI endpoint, while TorcLM is timed on its engine core, without HTTP: a gap of a few percent means nothing. The two engines do not always compute the same thing, and each table says how they differ. And the tables compare speed only, not the quality of the answers. The method is in the engine's <a class="text-link" href={VLLM_DOC}>docs/bench.md</a>.</p>
