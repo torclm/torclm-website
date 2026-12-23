@@ -44,4 +44,4 @@ const c = (ms: number) => 20 + ms * 4;
   <rect class="s-was" x={c(bf16) - 5} y="103" width="10" height="10" transform={`rotate(45 ${c(bf16)} 108)`} />
   <text class="s-label s-plain" x={c(bf16)} y="138" text-anchor="middle">BF16 ~68</text>
 </svg>
-<p class="scale-note">Milliseconds per token, Qwen3-8B, one request. A floor is the time to read the weights at the memory's streaming ceiling: 15.1 GB a token in BF16, about 8.2 GB with FP8 weights. In 0.5.0 one request decodes at 26.8 tokens/s with FP8 (26.0 to 26.1 in 0.4.0) and 14.65 in BF16 (14.43).</p>
+<p class="scale-note">Milliseconds per token, Qwen3-8B, one request. A floor is the time to read the weights at the memory's streaming ceiling: 15.1 GB a token in BF16, about 8.2 GB with FP8 weights. In 0.6.0 one request decodes at 26.8 tokens/s with FP8 and 14.6 in BF16; with NVFP4 weights, 6.41 GB, at 38.9 (about 26 ms a token).</p>
