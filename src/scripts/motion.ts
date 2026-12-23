@@ -94,7 +94,7 @@ function scaleMotion(svg: SVGSVGElement) {
   const axis = svg.querySelector<SVGGeometryElement>(".s-main")!;
   drawable([axis]);
   const gbEl = svg.querySelector("#s-gb");
-  const gb = { v: 8.2 };
+  const gb = { v: 5.15 };
   gsap.set(all(svg, ".s-tick"), { scaleY: 0, transformOrigin: "50% 0%" });
   gsap.set(all(svg, ".s-num, .s-label, .s-today, .s-was, .s-head"), { opacity: 0 });
   gsap.set(all(svg, ".s-floor"), { scaleY: 0, transformOrigin: "50% 100%" });
@@ -106,7 +106,7 @@ function scaleMotion(svg: SVGSVGElement) {
     .set(all(svg, ".s-arrow"), { scaleX: 0, opacity: 1 })
     .set(all(svg, ".s-head, .s-m4"), { opacity: 0 })
     .to(all(svg, "#s-read"), { scaleX: 1, duration: 2.4, ease: "none" })
-    .fromTo(gb, { v: 0 }, { v: 8.2, duration: 2.4, ease: "none", onUpdate: () => { if (gbEl) gbEl.textContent = gb.v.toFixed(1); } }, "<")
+    .fromTo(gb, { v: 0 }, { v: 5.15, duration: 2.4, ease: "none", onUpdate: () => { if (gbEl) gbEl.textContent = gb.v.toFixed(2); } }, "<")
     .to(all(svg, "#s-rest"), { scaleX: 1, duration: 0.4, ease: "none" })
     .fromTo(all(svg, ".s-today"), { scale: 1.6, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.4, ease: "back.out(3)" })
     .to(all(svg, ".s-arrow"), { scaleX: 1, duration: 0.7, ease: "power2.out" }, "+=0.3")
