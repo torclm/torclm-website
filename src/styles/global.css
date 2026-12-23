@@ -315,3 +315,23 @@ html[data-weights] .cmd-switchable .cmd-copy { top: 49px; }
   .speed td::before { content: attr(data-col); font: 500 12px/1.35 "JetBrains Mono Variable", monospace; color: var(--dim); }
 }
 .speed-more { margin-top: -16px; }
+/* Benchmarks page: one table a checkpoint, engines as column groups, the best figure of each row marked. */
+.bench-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+.bench-scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.speed.bench { width: max-content; min-width: 100%; }
+.speed.bench tbody th { min-width: 220px; }
+.speed.bench thead th[rowspan] { text-align: left; }
+.bench .bench-groups th { padding-bottom: 6px; text-align: left; border-bottom: 1px solid var(--text2); }
+.bench .bench-groups th:first-child { vertical-align: bottom; }
+.bench .bench-vllm { border-left: 1px solid var(--rule); }
+.bench-best .speed-fig { font-weight: 700; color: var(--hot-text); text-decoration-color: var(--accent-line); }
+.bench-mark { margin-right: 6px; font-size: 0.8em; color: var(--accent-line); }
+.speed.bench td:last-child, .speed.bench thead th:last-child { padding-right: 16px; }
+@media (max-width: 640px) {
+  .speed.bench thead { display: table-header-group; }
+  .speed.bench tr { display: table-row; padding: 0; }
+  .speed.bench th, .speed.bench td { display: table-cell; padding: 12px 12px !important; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+  .speed.bench tbody th { display: table-cell; text-align: left; white-space: normal; min-width: 0; width: 170px; max-width: 170px; padding-left: 0 !important; font-weight: 500; }
+  .speed.bench thead th[rowspan] { display: table-cell; text-align: left; padding-left: 0 !important; }
+  .speed.bench td::before { content: none; }
+}
