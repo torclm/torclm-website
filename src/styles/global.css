@@ -321,6 +321,7 @@ html[data-weights] .cmd-switchable .cmd-copy { top: 49px; }
 .speed.bench { width: max-content; min-width: 100%; }
 .speed.bench tbody th { min-width: 220px; }
 .speed.bench thead th[rowspan] { text-align: left; }
+.speed.bench thead tr + tr th:first-child { text-align: right; padding-left: 16px; white-space: nowrap; }
 .bench .bench-groups th { padding-bottom: 6px; text-align: left; border-bottom: 1px solid var(--text2); }
 .bench .bench-groups th:first-child { vertical-align: bottom; }
 .bench .bench-vllm { border-left: 1px solid var(--rule); }
