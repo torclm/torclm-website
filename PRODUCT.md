@@ -25,6 +25,7 @@ The website's purpose: make the engine understandable at a glance and make a DGX
 ## Positioning
 
 - Lead with the use: local coding agents (OpenCode, or any client of the OpenAI API) served from the Spark on your desk.
+- Show how fast it runs: the speed page sets each release's published figures side by side per weight format, and vLLM's on the same checkpoints, each figure with its source, saying plainly where TorcLM is behind.
 - Show how to run it: the container image first, then the archive; the docs page lists every `torclm serve` option, with examples, and points to the engine's `docs/serving.md` as the reference.
 - One machine, done deeply: every GPU kernel written in Rust for `sm_121a`, the whole model in unified memory, no offloading, measured against the Spark's memory bandwidth.
 - How it is built: AI agents write the code under one engineer's review, and a person can read how any part works.

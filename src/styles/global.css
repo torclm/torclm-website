@@ -282,3 +282,36 @@ html[data-weights] .cmd-switchable .cmd-copy { top: 49px; }
 /* Closing */
 .closing { align-items: flex-start; gap: 24px; }
 .closing-text { max-width: 36em; font-size: 18px; }
+
+/* Benchmarks page (/benchmarks/) */
+.speed-caveat { max-width: 46em; font-size: 16px; line-height: 1.6; }
+.speed-title { display: flex; flex-direction: column; gap: 10px; }
+.speed-ckpt { font-size: 14px; color: var(--text2); }
+.speed-h3 { margin: 0; font-size: clamp(28px, 2.6vw, 38px); font-weight: 600; line-height: 1.05; letter-spacing: -0.025em; }
+.speed { width: 100%; border-collapse: collapse; border-top: 2px solid var(--text); font-variant-numeric: tabular-nums; }
+.speed th, .speed td { text-align: right; padding: 14px 16px; border-bottom: 1px solid var(--rule); vertical-align: top; white-space: nowrap; }
+.speed th:first-child { text-align: left; padding-left: 0; white-space: normal; }
+.speed td:last-child, .speed thead th:last-child { padding-right: 0; }
+.speed thead th { font: 500 10.5px/1.2 "JetBrains Mono Variable", monospace; letter-spacing: 0.06em; color: var(--dim); }
+.speed-head { display: block; font: 600 15px/1.2 "Space Grotesk Variable", system-ui, sans-serif; letter-spacing: 0; color: var(--text); }
+.speed-date { display: block; margin-top: 4px; }
+.speed tbody th { font-weight: 500; font-size: 15px; line-height: 1.35; }
+.speed-unit { display: block; margin-top: 2px; font: 500 11.5px/1.2 "JetBrains Mono Variable", monospace; color: var(--dim); }
+.speed-fig { font: 500 15px/1.35 "JetBrains Mono Variable", monospace; color: var(--text); text-decoration: underline dotted; text-decoration-color: var(--rule); text-underline-offset: 5px; }
+.speed-fig:hover { text-decoration-style: solid; text-decoration-color: var(--line); }
+.speed-fig sup { margin-left: 3px; font-size: 9.5px; color: var(--dim); }
+.speed-nm { font: 500 12.5px/1.35 "JetBrains Mono Variable", monospace; color: var(--dim); }
+.speed-reading { max-width: 46em; font-size: 17px; line-height: 1.55; }
+.speed-notes { display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; line-height: 1.5; color: var(--dim); }
+.speed-notes b { font-weight: 600; color: var(--text2); }
+.speed-sources { margin: 0; padding-left: 22px; }
+.speed-sources a { color: var(--dim); text-underline-offset: 4px; overflow-wrap: anywhere; }
+.speed-sources a:hover { color: var(--text); }
+@media (max-width: 640px) {
+  .speed thead { display: none; }
+  .speed tr { display: block; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .speed th, .speed td { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 3px 0 !important; border: 0; text-align: left; white-space: normal; }
+  .speed tbody th { display: block; padding-bottom: 8px !important; font-weight: 600; }
+  .speed td::before { content: attr(data-col); font: 500 12px/1.35 "JetBrains Mono Variable", monospace; color: var(--dim); }
+}
+.speed-more { margin-top: -16px; }
