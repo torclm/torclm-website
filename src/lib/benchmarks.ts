@@ -192,7 +192,7 @@ export interface VllmRun {
 export const VLLM: VllmRun[] = [
   {
     table: "bf16",
-    differs: "Measured on 8 December 2026, with the settings of vLLM's DGX Spark article and its defaults (FlashAttention, CUDA graphs, prefix caching, torch.compile). Both engines compute in BF16, KV cache included. Its figures are from that day; TorcLM's same-day figures are the 0.2.0 column.",
+    differs: "Measured on 8 December 2026, with the settings of vLLM's DGX Spark article and its defaults (FlashAttention, CUDA graphs, prefix caching, torch.compile). Both engines compute in BF16, KV cache included. Its figures are from that day; TorcLM's same-day figures are the 0.2.0 column. † Four and eight requests at 1K and 4K: vLLM's identical prompt copies could share their KV cache through its prefix cache, while TorcLM's bench gave each copy its own, so vLLM's figures on those rows are likely flattered, by an amount not yet measured. A re-run with a unique prompt per copy is planned. Short-prompt and one-request rows are not affected.",
     reading: "On the same day, vLLM reached the first token sooner than TorcLM 0.2.0, by about 1.1 times at 4K and 1.3 times at 32K, and decoded batches 5 to 9 % faster (eight requests at 1K: 112.0 against 103.0 tokens/s); TorcLM was a little faster for one request. 0.2.0 did not measure batches at 4K: against 0.6.0, eight requests at 4K are where vLLM leads most (105.8 against 85.9 tokens/s).",
     column: {
       head: "0.34.0", date: "8 Dec 2026",
@@ -201,7 +201,7 @@ export const VLLM: VllmRun[] = [
   },
   {
     table: "fp8-qwen",
-    differs: "Measured on 17 December 2026 with --kv-cache-dtype fp8. Both engines keep the KV cache in FP8 (TorcLM's default on FP8 checkpoints since 0.4.0) and multiply prompts with FP8 activations, but with other scales, kernels and rounding points, so they do not compute the same numbers. Its figures are from that day; TorcLM's same-day figures are the 0.4.0 column.",
+    differs: "Measured on 17 December 2026 with --kv-cache-dtype fp8. Both engines keep the KV cache in FP8 (TorcLM's default on FP8 checkpoints since 0.4.0) and multiply prompts with FP8 activations, but with other scales, kernels and rounding points, so they do not compute the same numbers. Its figures are from that day; TorcLM's same-day figures are the 0.4.0 column. † Four and eight requests at 1K and 4K: vLLM's identical prompt copies could share their KV cache through its prefix cache, while TorcLM's bench gave each copy its own, so vLLM's figures on those rows are likely flattered, by an amount not yet measured. A re-run with a unique prompt per copy is planned. Short-prompt and one-request rows are not affected.",
     reading: "On the same day, vLLM reached the first token sooner than TorcLM 0.4.0, by about 1.3 times at 4K and 1.5 times at 32K, and decoded eight requests faster, most at 4K (175.2 against 136.9 tokens/s; 140.7 in 0.6.0). TorcLM is faster for one request, and a little ahead with four requests at 1K; at 4K, vLLM leads with four requests too.",
     column: {
       head: "0.35.0", date: "17 Dec 2026",
@@ -210,7 +210,7 @@ export const VLLM: VllmRun[] = [
   },
   {
     table: "fp8-nvidia",
-    differs: "Measured on 17 December 2026 with --kv-cache-dtype fp8 and the checkpoint's static input scales; TorcLM computes its own scales, and keeps BF16 activations on the qkv projection. Both keep the KV cache in FP8. Its figures are from that day; TorcLM's same-day figures are the 0.4.0 column.",
+    differs: "Measured on 17 December 2026 with --kv-cache-dtype fp8 and the checkpoint's static input scales; TorcLM computes its own scales, and keeps BF16 activations on the qkv projection. Both keep the KV cache in FP8. Its figures are from that day; TorcLM's same-day figures are the 0.4.0 column. † Four and eight requests at 1K and 4K: vLLM's identical prompt copies could share their KV cache through its prefix cache, while TorcLM's bench gave each copy its own, so vLLM's figures on those rows are likely flattered, by an amount not yet measured. A re-run with a unique prompt per copy is planned. Short-prompt and one-request rows are not affected.",
     reading: "vLLM is ahead on almost every line: the first token 1.6 to 1.7 times sooner than TorcLM 0.4.0 on the same day, eight requests at 4K over a third faster (187.5 against 137.0 tokens/s; 140.2 in 0.6.0), one request at 32K a few percent faster. TorcLM is ahead for one request after a short prompt and at 4K.",
     column: {
       head: "0.35.0", date: "17 Dec 2026",
@@ -219,7 +219,7 @@ export const VLLM: VllmRun[] = [
   },
   {
     table: "nvfp4",
-    differs: "Measured on 23 December 2026. vLLM multiplies FP4 weights by FP4 activations, so it is closest to TorcLM's W4A4; TorcLM's default, W4A16, multiplies BF16 activations. Both keep the KV cache in FP8: TorcLM's auto chooses an FP8 KV cache on FP8 and NVFP4 checkpoints (and a BF16 one on BF16 checkpoints, FP8 being opt-in there). Its figures are from that day; TorcLM's are from 22 and 23 December.",
+    differs: "Measured on 23 December 2026. vLLM multiplies FP4 weights by FP4 activations, so it is closest to TorcLM's W4A4; TorcLM's default, W4A16, multiplies BF16 activations. Both keep the KV cache in FP8: TorcLM's auto chooses an FP8 KV cache on FP8 and NVFP4 checkpoints (and a BF16 one on BF16 checkpoints, FP8 being opt-in there). Its figures are from that day; TorcLM's are from 22 and 23 December. † Four and eight requests at 1K and 4K: vLLM's identical prompt copies could share their KV cache through its prefix cache, while TorcLM's bench gave each copy its own, so vLLM's figures on those rows are likely flattered, by an amount not yet measured. A re-run with a unique prompt per copy is planned. Short-prompt and one-request rows are not affected.",
     reading: "One request after a short prompt is level. Everywhere else vLLM is ahead: the first token about three times sooner at 4K than W4A16 (more than twice as soon as W4A4), one request at 4K 3 % faster, one request at 32K 12 % faster, and batches 1.5 times (four requests) and 1.8 times (eight) as fast at 1K, 1.6 and 2.1 times at 4K. Batched decode and prompts are where TorcLM has the most ground to cover.",
     column: {
       head: "0.35.0", date: "23 Dec 2026",
@@ -227,6 +227,9 @@ export const VLLM: VllmRun[] = [
     },
   },
 ];
+
+/** The rows the vLLM prefix-cache note (†) covers. */
+export const VLLM_SHARED_PREFIX_ROWS: string[] = ["b4_1k", "b4_4k", "b8_1k", "b8_4k"];
 
 /** One table a checkpoint: TorcLM's releases, then vLLM. */
 export interface ModelTable extends SpeedTable { vllm: VllmRun[] }
