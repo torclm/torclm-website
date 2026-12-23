@@ -30,7 +30,7 @@ import {
 
 <section id="serves" class="band sheet split" aria-labelledby="serves-title">
   <div class="split-text">
-    <h2 id="serves-title">What 0.5 serves, and what it does not yet.</h2>
+    <h2 id="serves-title">What 0.6 serves, and what it does not yet.</h2>
     <p class="muted">An early version that works in full for one person and a few agents. What is missing is written down, with the milestone that brings it.</p>
   </div>
   <dl class="spec">
@@ -68,7 +68,7 @@ import {
     <div class="split-text">
       <h2 id="speed-title">The memory sets the pace.</h2>
       <p class="muted">Every new token reads every weight. In BF16, Qwen3-8B's weights are 15.1 GB, a floor of about 62 ms a token at the Spark's measured streaming ceiling, and TorcLM takes about 69 ms. Its FP8 checkpoints store each weight in one byte, so a token reads about 8.2 GB and TorcLM takes about 38 ms.</p>
-      <p class="muted">0.5.0 cuts the time the GPU waits between kernels in decode: each decode step replays a CUDA graph, one launch instead of hundreds, and each kernel may start while the one before it finishes (programmatic dependent launch). One request decodes 2.3 to 3.1 % faster on the FP8 checkpoints, and the answers are 0.4.0's, bit for bit. <code class="mono">--enforce-eager --no-pdl</code> turns both off. NVFP4 weights, in 0.6.0, come next.</p>
+      <p class="muted">0.6.0 reads Qwen3-8B's weights in NVFP4, four bits each with a scale per 16 values, so a decode step reads less: one request decodes at 38.9 tokens/s on nvidia/Qwen3-8B-NVFP4, against 26.8 with FP8. By default the kernels turn the weights back into BF16 (W4A16), and a run is bit for bit the checkpoint's dequantized copy. <code class="mono">--gemm-a fp4</code> multiplies prompts on the FP4 tensor cores (W4A4), for a sooner first token. Speculative decoding, in 0.7.0, comes next.</p>
     </div>
     <div class="split-figure"><SpeedScale /></div>
   </div>
@@ -106,7 +106,7 @@ import {
 
 <section class="band sheet closing" aria-labelledby="closing-title">
   <h2 id="closing-title" class="display">It works, it is checked, and it is young.</h2>
-  <p class="muted closing-text">{VERSION} is pre-alpha. Try it on your Spark, tell us what breaks, and watch the repository for 0.6.0, NVFP4 weights.</p>
+  <p class="muted closing-text">{VERSION} is pre-alpha. Try it on your Spark, tell us what breaks, and watch the repository for 0.7.0, speculative decoding.</p>
   <div class="actions">
     <a class="button" href={RELEASE}>Download {VERSION}</a>
     <a class="text-link mono" href={GITHUB}>Star it on GitHub</a>
