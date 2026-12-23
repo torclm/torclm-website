@@ -168,6 +168,7 @@ html[data-weights] .cmd-switchable .cmd-copy { top: 49px; }
 .s-num { fill: var(--dim); }
 .s-floor { stroke: var(--text); stroke-width: 2; }
 .scale .s-label { fill: var(--text); font-weight: 500; }
+.scale .s-m4 { paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
 .s-read { fill: var(--line); fill-opacity: 0.4; }
 .s-rest { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 2; }
 .s-today, .s-head { fill: var(--accent-line); }

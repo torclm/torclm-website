@@ -36,7 +36,7 @@ export const SERVES: { k: string; v: string; code?: string }[] = [
   { k: "PREFIX CACHE", v: "On by default: an agent's long prompt is read once, not at every turn." },
   { k: "CONTEXT", v: "40,960 tokens; up to 131,072 with YaRN, on request. The default KV pool holds 254,192 tokens with an FP8 cache, 131,072 with a BF16 one." },
   { k: "WEIGHTS", v: "BF16; FP8 for Qwen3-8B from Qwen/Qwen3-8B-FP8 and nvidia/Qwen3-8B-FP8; NVFP4 from nvidia/Qwen3-8B-NVFP4, as published. NVFP4 runs W4A16 by default, bit for bit the checkpoint's dequantized BF16 copy; W4A4 on the FP4 tensor cores is an opt-in, `--gemm-a fp4`. NVIDIA's 14B and 32B NVFP4 checkpoints and Red Hat's NVFP4 files run in W4A16." },
-  { k: "PRECISION", v: "Prompt attention rounds its weights to BF16, held to references made with the same rounding. On the FP8 checkpoints the KV cache is FP8 too, and prompts multiply FP8 activations (W8A8; NVIDIA's keeps qkv on BF16 activations), each held to its own references. The BF16 checkpoint stays BF16; --kv-cache-dtype fp8 is an opt-in there. --exact keeps 0.1.0's FP32 attention and BF16 everywhere else.", code: "--exact" },
+  { k: "PRECISION", v: "Prompt attention rounds its weights to BF16, held to references made with the same rounding. On the FP8 checkpoints the KV cache is FP8 too, and prompts multiply FP8 activations (W8A8; NVIDIA's keeps qkv on BF16 activations), each held to its own references. On the NVFP4 checkpoint the KV cache is FP8 and prompts keep BF16 activations (W4A16); --gemm-a fp4 multiplies FP4 activations (W4A4), held to its own references. The BF16 checkpoint stays BF16; --kv-cache-dtype fp8 is an opt-in there. --exact keeps 0.1.0's FP32 attention and BF16 everywhere else.", code: "--exact" },
   { k: "SAMPLING", v: "Temperature, top-k, top-p, presence and frequency penalties, and a seed. With --reproducible, the same reply bit for bit.", code: "--reproducible" },
   { k: "NOT YET", v: "The Responses and Anthropic Messages APIs (M6). Grammars (M6). Speculative decoding (0.7.0). Overlapped scheduling, which waits for a sampler on the GPU." },
 ];
@@ -61,7 +61,7 @@ export const FIGURES = [
   { v: "0.85", unit: "s", what: "To the first token of a 4,000-token prompt with W4A4 (--gemm-a fp4). W4A16, the default: 1.14 s. FP8: 0.72 to 0.76 s." },
 ];
 export const FIGURES_NOTE =
-  "DGX Spark, Qwen3-8B, torclm bench on 22 and 23 December 2026, CI idle and nothing else on the GPU, A-B-B-A, CUDA graphs and PDL on. BF16 and FP8 are unchanged from 0.5.0. Missed: W4A16's 4K first token (1.141 s against 1.1), one request at 32K (24.6 tokens/s against 25), W4A4's 4K first token (0.85 s against 0.6); in either mode, NVFP4's first token is still slower than FP8's. See the README.";
+  "DGX Spark, Qwen3-8B, torclm bench on 23 December 2026, CI idle and nothing else on the GPU, A-B-B-A, CUDA graphs and PDL on. BF16 and FP8 are unchanged from 0.5.0. Missed: W4A16's 4K first token (1.141 s against 1.1), one request at 32K (24.6 tokens/s against 25), W4A4's 4K first token (0.85 s against 0.6); in either mode, NVFP4's first token is still slower than FP8's. See the README.";
 
 export type State = "done" | "released" | "next" | "planned";
 export const MILESTONES: { id: string; name: string; state: State; label?: string }[] = [
@@ -111,7 +111,7 @@ export const OPTIONS: { name: string; def: string; what: string }[] = [
   { name: "`--long-prefill-token-threshold`", def: "`512`", what: "Rows of a prompt chunk while another request runs. A prompt alone is not cut." },
   { name: "`--reproducible`", def: "off", what: "The same reply, bit for bit, whatever runs beside it. Costs 18 to 21 % of one request's decode speed (measured on 0.1.0)." },
   { name: "`--exact`", def: "off", what: "Every lossy precision choice off: prompt attention keeps its weights in FP32 (`attention_p=f32`), as in 0.1.0, and the KV cache and the activations stay BF16. Independent of `--reproducible`. Refused together with `--kv-cache-dtype fp8` or `--gemm-a fp8`." },
-  { name: "`--kv-cache-dtype`", def: "`auto`", what: "The KV cache's type: `auto`, `bf16` or `fp8`. `auto` gives FP8 to the FP8 checkpoints and BF16 to the BF16 one, where `fp8` is an opt-in." },
+  { name: "`--kv-cache-dtype`", def: "`auto`", what: "The KV cache's type: `auto`, `bf16` or `fp8`. `auto` gives FP8 to the FP8 and NVFP4 checkpoints and BF16 to the BF16 one, where `fp8` is an opt-in." },
   { name: "`--gemm-a`", def: "`auto`", what: "The activations a prompt's GEMM multiplies quantized weights with: `auto`, `bf16`, `fp8`, `fp8:keep=<projection>` or `fp4`. `auto` follows the weight format (FP8 activations on FP8 weights, BF16 on NVFP4); `fp4` (W4A4) needs NVIDIA's NVFP4 files. Decode batches of up to 16 rows keep BF16 activations." },
   { name: "`--enforce-eager`", def: "off", what: "Launch each decode step's kernels one by one instead of replaying a CUDA graph of the step. The answers are the same, bit for bit." },
   { name: "`--no-pdl`", def: "off", what: "Launch the decode kernels without programmatic dependent launch, each after the one before has finished. The answers are the same, bit for bit." },

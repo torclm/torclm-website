@@ -28,7 +28,7 @@ const c = (ms: number) => 20 + ms * 4;
   <line class="s-floor s-old" x1={x(bf16Floor)} y1="40" x2={x(bf16Floor)} y2="96" />
   <text class="s-label s-floor-label s-plain" x={x(bf16Floor)} y="30" text-anchor="middle">BF16 floor ~62 ms</text>
   <rect class="s-was" x={x(bf16) - 6} y="90" width="12" height="12" transform={`rotate(45 ${x(bf16)} 96)`} />
-  <text class="s-label s-plain s-today-label" x={x(bf16)} y="166" text-anchor="middle">BF16 ~68 ms</text>
+  <text class="s-label s-plain s-today-label" x={x(bf16)} y="166" text-anchor="middle">BF16: about 68 ms</text>
   <rect class="s-was" x={x(fp8) - 6} y="90" width="12" height="12" transform={`rotate(45 ${x(fp8)} 96)`} />
   <text class="s-label s-plain s-today-label" x={x(fp8) + 6} y="166" text-anchor="start">FP8 ~37 ms</text>
   <rect class="s-today" x={x(nv) - 7} y="89" width="14" height="14" transform={`rotate(45 ${x(nv)} 96)`} />
@@ -36,7 +36,7 @@ const c = (ms: number) => 20 + ms * 4;
   <text class="s-label s-plain s-count" x="40" y="166">Read: <tspan id="s-gb">5.15</tspan> GB</text>
   <path class="s-arrow" d={`M${x(fp8) + 4} 62 H${x(nv) + 14}`} />
   <path class="s-head" d={`M${x(nv) + 14} 56 l-10 6 l10 6 z`} />
-  <text class="s-label s-plain s-m4" x={x(fp8) + 12} y="66" text-anchor="start">0.6.0: NVFP4 weights</text>
+  <text class="s-label s-plain s-m4" x={(x(fp8) + x(nv)) / 2} y="54" text-anchor="middle">0.6.0: NVFP4 weights</text>
 </svg>
 <svg class="scale scale-compact" viewBox="0 0 360 165" role="img" aria-label="Scale in milliseconds per token: with NVFP4 weights the floor is near 21 ms and TorcLM takes about 26 ms; with FP8 weights the floor is near 33 ms and TorcLM takes about 37 ms; in BF16 the floor is near 62 ms and TorcLM takes about 68 ms">
   <line class="s-axis" x1="20" y1="60" x2="340" y2="60" />
