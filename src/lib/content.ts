@@ -39,7 +39,7 @@ export const SERVES: { k: string; v: string; code?: string }[] = [
   { k: "PRECISION", v: "Prompt attention rounds its weights to BF16, held to references made with the same rounding. On the FP8 checkpoints the KV cache is FP8 too, and prompts multiply FP8 activations (W8A8; NVIDIA's keeps qkv on BF16 activations), each held to its own references. On the NVFP4 checkpoint the KV cache is FP8 and prompts keep BF16 activations (W4A16); --gemm-a fp4 multiplies FP4 activations (W4A4), held to its own references. The BF16 checkpoint stays BF16; --kv-cache-dtype fp8 is an opt-in there. --exact keeps 0.1.0's FP32 attention and BF16 everywhere else.", code: "--exact" },
   { k: "SPECULATION", v: "Off by default. --speculative-config takes vLLM's keys: n-gram drafts from the prompt and the reply, or the EAGLE-3 head RedHatAI/Qwen3-8B-speculator.eagle3. A greedy reply is the same, token for token, as without it; sampled requests speculate too, and gain less.", code: "--speculative-config" },
   { k: "SAMPLING", v: "Temperature, top-k, top-p, presence and frequency penalties, and a seed. With --reproducible, the same reply bit for bit.", code: "--reproducible" },
-  { k: "NOT YET", v: "The Responses and Anthropic Messages APIs (M6). Grammars (M6). Speculation with the EAGLE-3 head's own distribution for sampled requests, and its draft pass in the CUDA graph (0.7.1). Overlapped scheduling, which waits for a sampler on the GPU." },
+  { k: "NOT YET", v: "The Responses and Anthropic Messages APIs (M6). Grammars (M6). Speculation with the EAGLE-3 head's own distribution for sampled requests, and its draft pass in the CUDA graph (0.8.0). Overlapped scheduling, which waits for a sampler on the GPU." },
 ];
 
 export const MODELS_NOW = [
