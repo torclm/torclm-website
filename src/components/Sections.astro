@@ -30,7 +30,7 @@ import {
 
 <section id="serves" class="band sheet split" aria-labelledby="serves-title">
   <div class="split-text">
-    <h2 id="serves-title">What 0.6 serves, and what it does not yet.</h2>
+    <h2 id="serves-title">What 0.7 serves, and what it does not yet.</h2>
     <p class="muted">An early version that works in full for one person and a few agents. What is missing is written down, with the milestone that brings it.</p>
   </div>
   <dl class="spec">
@@ -68,7 +68,8 @@ import {
     <div class="split-text">
       <h2 id="speed-title">The memory sets the pace.</h2>
       <p class="muted">Every new token reads every weight. In BF16, Qwen3-8B's weights are 15.1 GB, a floor of about 62 ms a token at the Spark's measured streaming ceiling, and TorcLM takes about 69 ms. Its FP8 checkpoints store each weight in one byte, so a token reads about 8.2 GB and TorcLM takes about 38 ms.</p>
-      <p class="muted">0.6.0 reads Qwen3-8B's weights in NVFP4, four bits each with a scale per 16 values, so a decode step reads less: one request decodes at 38.9 tokens/s on nvidia/Qwen3-8B-NVFP4, against 26.8 with FP8. By default the kernels turn the weights back into BF16 (W4A16), and a run is bit for bit the checkpoint's dequantized copy. <code class="mono">--gemm-a fp4</code> multiplies prompts on the FP4 tensor cores (W4A4), for a sooner first token. Speculative decoding, in 0.7.0, comes next.</p>
+      <p class="muted">NVFP4 weights, since 0.6.0, store four bits a weight with a scale per 16 values, so a decode step reads less again. In 0.7.0, decode steps of 1 to 16 requests on NVFP4 and FP8 weights run on a tensor-core kernel: one request on nvidia/Qwen3-8B-NVFP4 decodes at 40.4 tokens/s, eight at 307.6 in total, against 189.9 in 0.6.0.</p>
+      <p class="muted">Speculative decoding gives a request more than one token a step: <code class="mono">--speculative-config</code> drafts a few tokens, from an earlier match in the prompt (n-gram) or from an EAGLE-3 head, and one step checks them all. A greedy reply is the same, token for token. A code edit comes about 4.3 times as fast on FP8, a chat reply with the EAGLE-3 head 1.36 to 1.78 times, depending on the checkpoint.</p>
     </div>
     <div class="split-figure"><SpeedScale /></div>
   </div>
@@ -107,7 +108,7 @@ import {
 
 <section class="band sheet closing" aria-labelledby="closing-title">
   <h2 id="closing-title" class="display">It works, it is checked, and it is young.</h2>
-  <p class="muted closing-text">{VERSION} is pre-alpha. Try it on your Spark, tell us what breaks, and watch the repository for 0.7.0, speculative decoding.</p>
+  <p class="muted closing-text">{VERSION} is pre-alpha. Try it on your Spark, tell us what breaks, and watch the repository for 0.8.0, faster speculative decoding.</p>
   <div class="actions">
     <a class="button" href={RELEASE}>Download {VERSION}</a>
     <a class="text-link mono" href={GITHUB}>Star it on GitHub</a>
