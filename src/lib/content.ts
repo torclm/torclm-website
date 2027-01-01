@@ -1,6 +1,6 @@
 // Every fact on the page, in one place. Sources: the engine's README, CHANGELOG, release notes and docs/roadmap.md
 // (github.com/torclm/torclm). Speed figures are the README's; keep them in step with it.
-export const VERSION = "0.7.0";
+export const VERSION = "0.8.0";
 const MINOR = VERSION.split(".").slice(0, 2).join(".");
 export const GITHUB = "https://github.com/torclm/torclm";
 export const RELEASE = `https://github.com/torclm/torclm/releases/tag/v${VERSION}`;
@@ -12,7 +12,7 @@ export const DESIGN = "https://github.com/torclm/torclm/blob/main/docs/design.md
 export const TAGLINE = "Tokens On Rust and CUDA, for language models";
 export const BOOK = "TorcLM: Building an LLM Inference Engine in Rust for the DGX Spark";
 export const WHAT =
-  "TorcLM is an open-source inference engine in Rust and CUDA, written for the NVIDIA DGX Spark. Version 0.7 serves Qwen3 through the OpenAI API, with batching and a prefix cache, so a coding agent like OpenCode works against it from start to finish. Qwen3-8B also runs from its FP8 checkpoints, about 1.8 times as fast in decode, with an FP8 KV cache that holds twice the context in the same memory. Qwen3-8B with NVFP4 weights, from nvidia/Qwen3-8B-NVFP4, decodes faster still: 40.4 tokens/s for one request, and 307.6 in total for eight, with 6.41 GB of weights. Speculative decoding is an option: n-gram drafts or an EAGLE-3 head, with the same greedy reply, token for token.";
+  "TorcLM is an open-source inference engine in Rust and CUDA, written for the NVIDIA DGX Spark. Version 0.8 serves Qwen3 through the OpenAI API, with batching and a prefix cache, so a coding agent like OpenCode works against it from start to finish. Qwen3-8B also runs from its FP8 checkpoints, about 1.8 times as fast in decode, with an FP8 KV cache that holds twice the context in the same memory. Qwen3-8B with NVFP4 weights, from nvidia/Qwen3-8B-NVFP4, decodes faster still: 40.4 tokens/s for one request, and 307.6 in total for eight, with 6.41 GB of weights. Speculative decoding is an option: n-gram drafts or an EAGLE-3 head, whose FP8 drafter makes a chat reply 11 to 19 % faster than in 0.7.0, with the same greedy reply, token for token.";
 
 export const STEPS = [
   { title: "Pull the image", cmd: `$ docker pull ${IMAGE}:${VERSION}`, note: "The release's binary and nothing else, with signed provenance and an SBOM." },
@@ -37,9 +37,9 @@ export const SERVES: { k: string; v: string; code?: string }[] = [
   { k: "CONTEXT", v: "40,960 tokens; up to 131,072 with YaRN, on request. The default KV pool holds 254,192 tokens with an FP8 cache, 131,072 with a BF16 one." },
   { k: "WEIGHTS", v: "BF16; FP8 for Qwen3-8B from Qwen/Qwen3-8B-FP8 and nvidia/Qwen3-8B-FP8; NVFP4 from nvidia/Qwen3-8B-NVFP4, as published. NVFP4 runs W4A16 by default, bit for bit the checkpoint's dequantized BF16 copy; W4A4 on the FP4 tensor cores is an opt-in, `--gemm-a fp4`. NVIDIA's 14B and 32B NVFP4 checkpoints and Red Hat's NVFP4 files run in W4A16." },
   { k: "PRECISION", v: "Prompt attention rounds its weights to BF16, held to references made with the same rounding. On the FP8 checkpoints the KV cache is FP8 too, and prompts multiply FP8 activations (W8A8; NVIDIA's keeps qkv on BF16 activations), each held to its own references. On the NVFP4 checkpoint the KV cache is FP8 and prompts keep BF16 activations (W4A16); --gemm-a fp4 multiplies FP4 activations (W4A4), held to its own references. The BF16 checkpoint stays BF16; --kv-cache-dtype fp8 is an opt-in there. --exact keeps 0.1.0's FP32 attention and BF16 everywhere else.", code: "--exact" },
-  { k: "SPECULATION", v: "Off by default. --speculative-config takes vLLM's keys: n-gram drafts from the prompt and the reply, or the EAGLE-3 head RedHatAI/Qwen3-8B-speculator.eagle3. A greedy reply is the same, token for token, as without it; sampled requests speculate too, and gain less.", code: "--speculative-config" },
+  { k: "SPECULATION", v: "Off by default. --speculative-config takes vLLM's keys: n-gram drafts from the prompt and the reply, or the EAGLE-3 head RedHatAI/Qwen3-8B-speculator.eagle3, whose projections are quantized to FP8 when it loads (\"draft_weights\": \"bf16\" gives 0.7.0's drafter back). A greedy reply is the same, token for token, as without it; sampled requests speculate too, and gain less.", code: "--speculative-config" },
   { k: "SAMPLING", v: "Temperature, top-k, top-p, presence and frequency penalties, and a seed. With --reproducible, the same reply bit for bit.", code: "--reproducible" },
-  { k: "NOT YET", v: "The Responses and Anthropic Messages APIs (M6). Grammars (M6). Speculation with the EAGLE-3 head's own distribution for sampled requests, and its draft pass in the CUDA graph (0.8.0). Overlapped scheduling, which waits for a sampler on the GPU." },
+  { k: "NOT YET", v: "The Responses and Anthropic Messages APIs (M6). Grammars (M6). Faster long prompts and first tokens (0.9.0). Drafts from the EAGLE-3 head's own distribution for sampled requests, and its draft pass in the CUDA graph: both were built and did not help. Overlapped scheduling, which waits for a sampler on the GPU." },
 ];
 
 export const MODELS_NOW = [
@@ -57,12 +57,12 @@ export const MODELS_NEXT = [
 ];
 
 export const FIGURES = [
-  { v: "307.6", unit: "tokens/s", what: "Eight requests decoding after a short prompt, in total, nvidia/Qwen3-8B-NVFP4. In 0.6.0: 189.9. FP8: 211.1 to 212.1, from 183." },
-  { v: "4.3", unit: "×", what: "One code edit with n-gram drafts (k 8), Qwen/Qwen3-8B-FP8: 118.4 tokens/s instead of 27.5. Free text gains nothing from n-gram drafts." },
-  { v: "1.56", unit: "×", what: "One chat reply with the EAGLE-3 head (k 3), Qwen/Qwen3-8B-FP8: 43.2 tokens/s instead of 27.8. NVFP4: 1.36×. BF16: 1.78×." },
+  { v: "307.4", unit: "tokens/s", what: "Eight requests decoding after a short prompt, in total, nvidia/Qwen3-8B-NVFP4 with --gemm-a fp4 (W4A4). In 0.7.0: 189.8. Four requests: 158.9, from 118.5." },
+  { v: "4.3", unit: "×", what: "One code edit with n-gram drafts (k 8), Qwen/Qwen3-8B-FP8: 118.4 tokens/s instead of 27.5, as in 0.7.0. Free text gains nothing from n-gram drafts." },
+  { v: "63.8", unit: "tokens/s", what: "One chat reply with the EAGLE-3 head (k 3) and its FP8 drafter, nvidia/Qwen3-8B-NVFP4. In 0.7.0: 53.7. Qwen/Qwen3-8B-FP8: 50.2, from 43.3." },
 ];
 export const FIGURES_NOTE =
-  "DGX Spark, Qwen3-8B, torclm bench on 28 and 29 December 2026, CI idle and nothing else on the GPU, A-B-B-A against the 0.6.0 build, CUDA graphs and PDL on. Greedy replies, the same tokens with speculation on and off. With speculation off, nothing is slower than 0.6.0 beyond noise; BF16 decodes as in 0.6.0. Missed: the EAGLE-3 head's pass takes about 3.6 ms, against 1.5 ms planned. NVFP4's first token is still slower than FP8's. See the README.";
+  "DGX Spark, Qwen3-8B, torclm bench on 31 December 2026 and 1 January 2027, CI idle and nothing else on the GPU, A-B-B-A against the 0.7.0 build. The W4A4 and EAGLE-3 figures are 0.8.0's; the n-gram figure is 0.7.0's, which 0.8.0 leaves unchanged (-0.5 % to +0.2 %). Greedy replies, the same tokens with speculation on and off. With speculation off, nothing is slower than 0.7.0 beyond noise on any of 56 lines; BF16 decodes as in 0.7.0. Missed: the FP8 drafter's pass takes 1.51 to 1.67 ms on NVFP4, against 1.5 ms planned; the start-up memory plan misses its 2 % bound on a whole load of Qwen3-8B-FP8 with the drafter (+3.5 to 4.4 %). See the changelog.";
 
 export type State = "done" | "released" | "next" | "planned";
 export const MILESTONES: { id: string; name: string; state: State; label?: string }[] = [
@@ -70,7 +70,7 @@ export const MILESTONES: { id: string; name: string; state: State; label?: strin
   { id: "M1", name: "Public repository and foundations", state: "done" },
   { id: "M2", name: "Qwen3-8B, correct", state: "done" },
   { id: "M3", name: "Serving: the first release", state: "done", label: "Done: 0.1.0" },
-  { id: "M4", name: "Qwen3-8B, fast", state: "released", label: `Speculative decoding released: ${VERSION}` },
+  { id: "M4", name: "Qwen3-8B, fast", state: "released", label: `Faster drafts released: ${VERSION}` },
   { id: "M5", name: "Qwen3.8-27B", state: "planned" },
   { id: "M6", name: "Drafters and the agent APIs", state: "planned" },
   { id: "M7", name: "Inkling 2 Mini", state: "planned" },
@@ -112,8 +112,8 @@ export const OPTIONS: { name: string; def: string; what: string }[] = [
   { name: "`--reproducible`", def: "off", what: "The same reply, bit for bit, whatever runs beside it. Costs 18 to 21 % of one request's decode speed (measured on 0.1.0)." },
   { name: "`--exact`", def: "off", what: "Every lossy precision choice off: prompt attention keeps its weights in FP32 (`attention_p=f32`), as in 0.1.0, and the KV cache and the activations stay BF16. Independent of `--reproducible`. Refused together with `--kv-cache-dtype fp8` or `--gemm-a fp8`." },
   { name: "`--kv-cache-dtype`", def: "`auto`", what: "The KV cache's type: `auto`, `bf16` or `fp8`. `auto` gives FP8 to the FP8 and NVFP4 checkpoints and BF16 to the BF16 one, where `fp8` is an opt-in." },
-  { name: "`--gemm-a`", def: "`auto`", what: "The activations a prompt's GEMM multiplies quantized weights with: `auto`, `bf16`, `fp8`, `fp8:keep=<projection>` or `fp4`. `auto` follows the weight format (FP8 activations on FP8 weights, BF16 on NVFP4); `fp4` (W4A4) needs NVIDIA's NVFP4 files. Decode batches of up to 16 rows keep BF16 activations; under `fp4`, decode rows stay on 0.6.0's NVFP4 GEMV." },
-  { name: "`--speculative-config`", def: "off", what: "Speculative decoding, as a JSON object with vLLM's keys: `{\"method\": \"ngram\", \"num_speculative_tokens\": 8}` (n-gram drafts; `prompt_lookup_min` and `prompt_lookup_max`, defaults 2 and 4), or `{\"method\": \"eagle3\", \"model\": \"RedHatAI/Qwen3-8B-speculator.eagle3\", \"num_speculative_tokens\": 3}`. `num_speculative_tokens` from 1 to 15. A greedy reply is the plain decoder's, token for token. Any other key, or a value out of range, is refused, naming it." },
+  { name: "`--gemm-a`", def: "`auto`", what: "The activations a prompt's GEMM multiplies quantized weights with: `auto`, `bf16`, `fp8`, `fp8:keep=<projection>` or `fp4`. `auto` follows the weight format (FP8 activations on FP8 weights, BF16 on NVFP4); `fp4` (W4A4) needs NVIDIA's NVFP4 files. Decode batches of up to 16 rows keep BF16 activations; under `fp4`, decode rows of 1 to 16 run on the tensor-core kernel since 0.8.0." },
+  { name: "`--speculative-config`", def: "off", what: "Speculative decoding, as a JSON object with vLLM's keys: `{\"method\": \"ngram\", \"num_speculative_tokens\": 8}` (n-gram drafts; `prompt_lookup_min` and `prompt_lookup_max`, defaults 2 and 4), or `{\"method\": \"eagle3\", \"model\": \"RedHatAI/Qwen3-8B-speculator.eagle3\", \"num_speculative_tokens\": 3}`. `num_speculative_tokens` from 1 to 15. With `eagle3`, `draft_weights` is `fp8` (the default since 0.8.0: the drafter's projections are quantized when it loads) or `bf16` (0.7.0's drafter). A greedy reply is the plain decoder's, token for token. Any other key, or a value out of range, is refused, naming it." },
   { name: "`--enforce-eager`", def: "off", what: "Launch each decode step's kernels one by one instead of replaying a CUDA graph of the step. The answers are the same, bit for bit." },
   { name: "`--no-pdl`", def: "off", what: "Launch the decode kernels without programmatic dependent launch, each after the one before has finished. The answers are the same, bit for bit." },
   { name: "`--enable-prefix-caching`, `--no-enable-prefix-caching`", def: "on", what: "The prefix cache: a conversation's earlier prompt is read once, not at every turn." },
@@ -208,7 +208,7 @@ $ docker run --rm --gpus all \\
     title: "NVFP4 weights",
     text: "NVIDIA's NVFP4 checkpoint keeps each weight in four bits, with a scale per 16 values. By default the kernels turn the weights back into BF16 before the same arithmetic as the BF16 kernels (W4A16), so a run is, bit for bit, a run of the checkpoint's dequantized BF16 copy. The KV cache is FP8, as on the FP8 checkpoints.",
     cmd: `$ torclm serve --model nvidia/Qwen3-8B-NVFP4 --gemm-a fp4`,
-    after: "`--gemm-a fp4` (W4A4) quantizes prompt activations to NVFP4 and multiplies them on the FP4 tensor cores: a 4,000-token prompt's first token in 0.57 s, against 0.85 in 0.6.0 and 1.16 with W4A16 (0.57 measured on the change's own commit); decode stays on 0.6.0's GEMV. It is held to its own references, and it is not the default because its end-to-end check is weaker and its bits depend on the batch. Leave the option out for W4A16. Red Hat's NVFP4 files run in W4A16 only.",
+    after: "`--gemm-a fp4` (W4A4) quantizes prompt activations to NVFP4 and multiplies them on the FP4 tensor cores: a 4,000-token prompt's first token in 0.57 s, against 0.85 in 0.6.0 and 1.16 with W4A16 (0.57 measured on the change's own commit); since 0.8.0 its decode rows run on the tensor-core kernel too: four requests decode at 158.9 tokens/s in total instead of 118.5, eight at 307.4 instead of 189.8, level with W4A16. It is held to its own references, and it is not the default because its end-to-end check is weaker and its bits depend on the batch. Leave the option out for W4A16. Red Hat's NVFP4 files run in W4A16 only.",
   },
   {
     id: "ngram",
@@ -226,7 +226,7 @@ $ docker run --rm --gpus all \\
     --speculative-config '{"method": "eagle3",
       "model": "RedHatAI/Qwen3-8B-speculator.eagle3",
       "num_speculative_tokens": 3}'`,
-    after: "The head takes about 0.8 GB, counted in the memory plan before anything loads. A chat reply came 1.36 times as fast on NVFP4, 1.54 to 1.56 times on FP8 and 1.78 times on BF16. Its own pass takes about 3.6 ms and is not in the CUDA graph yet.",
+    after: "The head's projections are quantized to FP8 when it loads, so it takes 0.40 GB instead of 0.80, counted in the memory plan before anything loads, and the start-up line names the drafter it runs. `\"draft_weights\": \"bf16\"` gives 0.7.0's back. A draft pass takes 1.5 to 1.7 ms instead of 3.6, and a chat reply comes 11 to 19 % faster than in 0.7.0 depending on the checkpoint (NVFP4 53.7 to 63.8 tokens/s). The draft chain still runs outside the CUDA graph: a graphed chain was slower on FP8.",
   },
   {
     id: "exact",
