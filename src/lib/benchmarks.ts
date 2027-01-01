@@ -31,6 +31,7 @@ export const SOURCES = {
   vnvfp4: { label: "docs/bench.md after v0.6.0, “vLLM on the same machine”, NVFP4 weights (23 December 2026)", url: `${ENGINE}/${DOCS_AFTER_060}/docs/bench.md#nvfp4-weights-060-23-december-2026`, at: DOCS_AFTER_060 },
   vuniq: { label: "docs/bench.md after v0.6.0, “vLLM on the same machine”, batched decode with a unique prompt per copy (23 December 2026)", url: `${ENGINE}/${DOCS_UNIQUE}/docs/bench.md#batched-decode-with-a-unique-prompt-per-copy-23-december-2026`, at: DOCS_UNIQUE },
   b070: { label: "docs/bench.md at v0.7.0, “Small batches and speculative decoding: receipts of 0.7.0's code” (28 and 29 December 2026)", url: `${ENGINE}/v0.7.0/docs/bench.md#small-batches-and-speculative-decoding-receipts-of-070s-code`, at: "v0.7.0" },
+  b080: { label: "docs/bench.md at v0.8.0, “0.8.0's code” (31 December 2026 and 1 January 2027)", url: `${ENGINE}/v0.8.0/docs/bench.md#080s-code`, at: "v0.8.0" },
 } satisfies Record<string, Source>;
 export type SourceId = keyof typeof SOURCES;
 
@@ -81,7 +82,7 @@ const fs = (v: string, src: SourceId): Figure => ({ v, src, shared: true });
 const nm = null;
 
 // Release dates: the GitHub releases of torclm/torclm.
-const D = { "0.1.0": "6 Dec 2026", "0.2.0": "8 Dec 2026", "0.3.0": "12 Dec 2026", "0.4.0": "18 Dec 2026", "0.5.0": "20 Dec 2026", "0.6.0": "23 Dec 2026", "0.7.0": "29 Dec 2026" };
+const D = { "0.1.0": "6 Dec 2026", "0.2.0": "8 Dec 2026", "0.3.0": "12 Dec 2026", "0.4.0": "18 Dec 2026", "0.5.0": "20 Dec 2026", "0.6.0": "23 Dec 2026", "0.7.0": "29 Dec 2026", "0.8.0": "1 Jan 2027" };
 
 const BF16_060: Record<RowId, Cell> = {
   ttft4k: f("0.981", "b060"), ttft32k: f("13.54", "b060"), b1short: f("14.63", "b060"), b1_4k: f("14.13", "b060m"), b1_32k: f("10.87", "b060"),
@@ -122,6 +123,29 @@ const W4A16_070: Record<RowId, Cell> = {
   b4_1k: nm, b4_4k: f("122.4", "b070"), b8_1k: f("271.4", "b070"), b8_4k: f("202.5", "b070"),
 };
 
+// 0.8.0: the B side of the A-B-B-A against the 0.7.0 build, speculation off. The receipts give no lines for one request at 4K, or for four or eight requests at 1K, and four requests only after a short prompt.
+const BF16_080: Record<RowId, Cell> = {
+  ttft4k: f("0.939", "b080"), ttft32k: f("13.19", "b080"), b1short: f("14.69", "b080"), b1_4k: nm, b1_32k: f("10.92", "b080"),
+  b4_1k: nm, b4_4k: nm, b8_1k: nm, b8_4k: f("86.47", "b080"),
+};
+const QWEN_FP8_080: Record<RowId, Cell> = {
+  ttft4k: f("0.729", "b080"), ttft32k: f("11.61", "b080"), b1short: f("28.13", "b080"), b1_4k: nm, b1_32k: f("19.80", "b080"),
+  b4_1k: nm, b4_4k: nm, b8_1k: nm, b8_4k: f("158.4", "b080"),
+};
+const NVIDIA_FP8_080: Record<RowId, Cell> = {
+  ttft4k: f("0.767", "b080"), ttft32k: f("11.93", "b080"), b1short: f("28.12", "b080"), b1_4k: nm, b1_32k: f("19.72", "b080"),
+  b4_1k: nm, b4_4k: nm, b8_1k: nm, b8_4k: f("157.0", "b080"),
+};
+const W4A16_080: Record<RowId, Cell> = {
+  ttft4k: f("1.154", "b080"), ttft32k: f("15.08", "b080"), b1short: f("40.28", "b080"), b1_4k: nm, b1_32k: f("25.15", "b080"),
+  b4_1k: nm, b4_4k: nm, b8_1k: nm, b8_4k: f("202.7", "b080"),
+};
+// W4A4 (--gemm-a fp4): the receipts give one request, four and eight requests after a short prompt, and the cold 4K first token.
+const W4A4_080: Record<RowId, Cell> = {
+  ttft4k: f("0.569", "b080"), ttft32k: nm, b1short: f("40.41", "b080"), b1_4k: nm, b1_32k: nm,
+  b4_1k: nm, b4_4k: nm, b8_1k: nm, b8_4k: nm,
+};
+
 /** Version to version, one table a weight format (FP8: one a checkpoint). */
 export const RELEASES: SpeedTable[] = [
   {
@@ -152,6 +176,7 @@ export const RELEASES: SpeedTable[] = [
       },
       { head: "0.6.0", date: D["0.6.0"], cells: BF16_060 },
       { head: "0.7.0", date: D["0.7.0"], note: "BF16 decode stays on 0.6.0's kernels; the 4K first token is shorter with SwiGLU fused into the gate/up GEMM.", cells: BF16_070 },
+      { head: "0.8.0", date: D["0.8.0"], note: "Unchanged from 0.7.0 beyond noise; a BF16 tensor-core decode kernel was built and was slower, so BF16 keeps its GEMV.", cells: BF16_080 },
     ],
   },
   {
@@ -174,6 +199,7 @@ export const RELEASES: SpeedTable[] = [
       },
       { head: "0.6.0", date: D["0.6.0"], cells: QWEN_FP8_060 },
       { head: "0.7.0", date: D["0.7.0"], note: "Decode of 1 to 16 requests on a tensor-core kernel.", cells: QWEN_FP8_070 },
+      { head: "0.8.0", date: D["0.8.0"], note: "Unchanged from 0.7.0 beyond noise with speculation off.", cells: QWEN_FP8_080 },
     ],
   },
   {
@@ -196,6 +222,7 @@ export const RELEASES: SpeedTable[] = [
       },
       { head: "0.6.0", date: D["0.6.0"], note: "The 4K first token read 0.762 s, then 0.740 s on a recheck the same day.", cells: NVIDIA_FP8_060 },
       { head: "0.7.0", date: D["0.7.0"], note: "Decode of 1 to 16 requests on a tensor-core kernel. The 4K and 32K first tokens read 0.752 and 11.76 s when measured again alone the next day.", cells: NVIDIA_FP8_070 },
+      { head: "0.8.0", date: D["0.8.0"], note: "Unchanged from 0.7.0 beyond noise with speculation off.", cells: NVIDIA_FP8_080 },
     ],
   },
   {
@@ -207,6 +234,8 @@ export const RELEASES: SpeedTable[] = [
       { head: "0.6.0, W4A16", date: D["0.6.0"], note: "The default.", cells: W4A16_060 },
       { head: "0.6.0, W4A4", date: D["0.6.0"], note: "With --gemm-a fp4.", cells: W4A4_060 },
       { head: "0.7.0, W4A16", date: D["0.7.0"], note: "The default. Decode of 1 to 16 requests on a tensor-core kernel. W4A4 was not measured again for 0.7.0; its 4K first token went to 0.57 s on the change's own commit.", cells: W4A16_070 },
+      { head: "0.8.0, W4A16", date: D["0.8.0"], note: "The default. Unchanged from 0.7.0 beyond noise with speculation off.", cells: W4A16_080 },
+      { head: "0.8.0, W4A4", date: D["0.8.0"], note: "With --gemm-a fp4, whose decode rows now run on the tensor-core kernel: four requests after a short prompt 158.9 tokens/s in total (118.5 in 0.7.0), eight 307.4 (189.8), the same as W4A16. Those two workloads are not rows of this table.", cells: W4A4_080 },
     ],
   },
 ];
@@ -277,8 +306,8 @@ export function bestOf(row: RowId, columns: Column[]): Set<number> {
   return new Set(vals.filter(([, v]) => v === best).map(([i]) => i));
 }
 
-export const BENCH_DOC = `${ENGINE}/v0.7.0/docs/bench.md`;
-export const VLLM_DOC = `${ENGINE}/v0.7.0/docs/bench.md#vllm-on-the-same-machine-for-information`;
+export const BENCH_DOC = `${ENGINE}/v0.8.0/docs/bench.md`;
+export const VLLM_DOC = `${ENGINE}/v0.8.0/docs/bench.md#vllm-on-the-same-machine-for-information`;
 
 /** The sources a table cites, in order of first use. */
 export function sourcesOf(columns: Column[]): SourceId[] {
